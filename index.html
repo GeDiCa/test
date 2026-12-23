@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GW2 Tracker & Assistente (Web v3.8)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #0b0e14;
@@ -18,121 +21,179 @@
       --blue: #60a5fa;
       --red: #f87171;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
-    .container { max-width: 1280px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-    header h1 { font-size: 1.5rem; color: var(--gold); letter-spacing: 0.3px; }
-    header p { color: var(--muted); font-size: 0.9rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 18px; line-height: 1.5; min-height: 100vh; }
+    .container { max-width: 1280px; margin: 0 auto; padding-bottom: 70px; }
+
+    /* Header */
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 1.45rem; color: var(--gold); letter-spacing: -0.01em; font-weight: 800; }
+    header p { color: var(--muted); font-size: 0.86rem; margin-top: 2px; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--card-2); border: 1px solid var(--border); color: var(--muted); }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: var(--card-2); border: 1px solid var(--border); color: var(--muted); }
     .badge.ok { color: var(--emerald); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.1); }
     .badge.err { color: var(--red); border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.1); }
     .badge.warn { color: var(--gold); border-color: rgba(245,196,81,0.4); background: rgba(245,196,81,0.1); }
-    .update-banner { display: none; background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.45); color: var(--emerald); padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.88rem; }
+    .badge.purple { color: var(--purple); border-color: rgba(176,124,255,0.4); background: rgba(176,124,255,0.1); }
+
+    /* Banners */
+    .update-banner { display: none; background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.45); color: var(--emerald); padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.86rem; }
     .update-banner.show { display: flex; }
-    .api-bar { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .api-bar input, select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 0.88rem; }
-    .api-bar input { flex: 1; min-width: 240px; }
-    button { background: var(--gold); color: #111; border: none; padding: 9px 15px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.86rem; transition: opacity 0.15s; }
-    button:hover { opacity: 0.9; }
-    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+
+    #alarmBanner { display: none; cursor: pointer; background: rgba(176,124,255,0.16); border: 1px solid var(--purple); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; transition: transform 0.15s; }
+    #alarmBanner:hover { transform: translateY(-1px); background: rgba(176,124,255,0.22); }
+
+    #marketAlertsBar { display: none; background: rgba(245,196,81,0.09); border: 1px solid rgba(245,196,81,0.45); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+
+    /* Controls & Inputs */
+    .api-bar { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .api-bar input, select, textarea, input.prompt-input { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 0.86rem; outline: none; }
+    .api-bar input:focus, select:focus, textarea:focus, input.prompt-input:focus { border-color: var(--gold); }
+    .api-bar input { flex: 1; min-width: 220px; }
+    #apiStatus { width: 100%; font-size: 0.81rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
+
+    button { background: var(--gold); color: #111; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.84rem; transition: opacity 0.15s, transform 0.1s; }
+    button:hover:not(:disabled) { opacity: 0.9; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
     button.update-btn { background: rgba(52,211,153,0.16); color: var(--emerald); border: 1px solid rgba(52,211,153,0.45); }
-    button.wp { padding: 4px 9px; font-size: 0.78rem; background: rgba(96,165,250,0.15); color: var(--blue); border: 1px solid rgba(96,165,250,0.35); border-radius: 6px; font-weight: 600; }
-    button.tp-next { padding: 5px 10px; font-size: 0.78rem; background: rgba(52,211,153,0.16); color: var(--emerald); border: 1px solid rgba(52,211,153,0.4); border-radius: 6px; font-weight: 700; }
+    button.wp { padding: 5px 10px; font-size: 0.77rem; background: rgba(96,165,250,0.15); color: var(--blue); border: 1px solid rgba(96,165,250,0.35); border-radius: 6px; font-weight: 600; }
+    button.tp-next { padding: 5px 10px; font-size: 0.77rem; background: rgba(52,211,153,0.16); color: var(--emerald); border: 1px solid rgba(52,211,153,0.4); border-radius: 6px; font-weight: 700; }
     a.yt-link { color: var(--blue); text-decoration: none; font-size: 0.84rem; font-weight: 600; }
     a.yt-link:hover { text-decoration: underline; }
-    #apiStatus { width: 100%; font-size: 0.84rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+
+    /* KPIs */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .kpi .label { color: var(--muted); font-size: 0.8rem; margin-bottom: 4px; }
-    .kpi .value { font-size: 1.4rem; font-weight: 800; }
+    .kpi .label { color: var(--muted); font-size: 0.78rem; margin-bottom: 4px; font-weight: 500; }
+    .kpi .value { font-size: 1.38rem; font-weight: 800; }
     .kpi.gold .value { color: var(--gold); }
     .kpi.purple .value { color: var(--purple); }
     .kpi.blue .value { color: var(--blue); }
     .kpi.emerald .value { color: var(--emerald); }
     .progress { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 8px; border: 1px solid var(--border); }
     .progress > div { height: 100%; background: linear-gradient(90deg, #d97706, var(--gold)); width: 0%; transition: width 0.3s; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px 14px; border-radius: 8px; font-weight: 600; }
+
+    /* Tabs & Panels */
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px 13px; border-radius: 8px; font-weight: 600; font-size: 0.82rem; }
     .tab-btn.active { background: var(--gold); color: #111; border-color: var(--gold); }
     .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
     .panel.active { display: block; }
-    h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--gold); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; margin-top: 8px; }
+    h2 { font-size: 1.12rem; margin-bottom: 12px; color: var(--gold); font-weight: 700; }
+
+    /* Tables & Cards */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 6px; min-width: 600px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
     .card-sub { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-    .card-sub h3 { font-size: 0.98rem; margin-bottom: 8px; color: var(--text); }
-    .auto-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.88rem; }
+    .card-sub h3 { font-size: 0.95rem; margin-bottom: 8px; color: var(--text); font-weight: 700; }
+    .auto-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
     .auto-item:last-child { border-bottom: none; }
-    .route-step { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+    .route-step { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px; margin-bottom: 10px; }
     .route-step-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .route-next { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--emerald); }
-    textarea, input.prompt-input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.88rem; }
-    textarea { min-height: 120px; margin-top: 8px; }
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+    .route-next { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--emerald); }
+    textarea { width: 100%; min-height: 125px; margin-top: 8px; resize: vertical; }
+    input.prompt-input { width: 100%; }
+
+    /* Modal & Toast */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.74); z-index: 200; align-items: center; justify-content: center; padding: 18px; }
     .modal-backdrop.show { display: flex; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 560px; width: 100%; padding: 20px; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 520px; width: 100%; padding: 20px; }
     .modal h3 { color: var(--gold); margin-bottom: 8px; }
-    .modal p { color: var(--muted); font-size: 0.88rem; margin-bottom: 12px; }
-    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--emerald); color: #052e16; font-weight: 700; padding: 10px 16px; border-radius: 8px; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 120; }
+    .modal p { color: var(--muted); font-size: 0.86rem; margin-bottom: 12px; }
+    .toast { position: fixed; bottom: 20px; left: 20px; background: var(--emerald); color: #052e16; font-weight: 700; padding: 10px 16px; border-radius: 8px; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 220; font-size: 0.85rem; }
 
-    .hud-fab { position: fixed; right: 18px; bottom: 18px; z-index: 110; background: var(--gold); color: #111; border: none; border-radius: 999px; padding: 11px 16px; font-weight: 800; box-shadow: 0 10px 28px rgba(0,0,0,0.45); display: flex; align-items: center; gap: 8px; }
-    .hud-drawer { display: none; position: fixed; right: 18px; bottom: 70px; width: 350px; max-width: calc(100vw - 36px); max-height: 76vh; overflow-y: auto; z-index: 115; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
+    /* Floating Categorized HUD */
+    .hud-fab { position: fixed; right: 18px; bottom: 18px; z-index: 150; background: var(--gold); color: #111; border: none; border-radius: 999px; padding: 11px 18px; font-weight: 800; box-shadow: 0 10px 28px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+    .hud-notif-dot { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font-size: 0.68rem; font-weight: 800; display: none; align-items: center; justify-content: center; border: 2px solid var(--bg); box-shadow: 0 0 10px rgba(248,113,113,0.75); }
+    .hud-notif-dot.show { display: inline-flex; }
+    .hud-drawer { display: none; position: fixed; right: 18px; bottom: 72px; width: 345px; max-width: calc(100vw - 36px); max-height: 76vh; overflow-y: auto; z-index: 155; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 18px 44px rgba(0,0,0,0.65); }
     .hud-drawer.open { display: block; }
-    .hud-cat { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
-    .hud-cat-head { width: 100%; background: transparent; color: var(--text); display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; font-size: 0.88rem; font-weight: 700; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .hud-cat-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; font-size: 0.82rem; }
+    .hud-cat { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 9px; overflow: hidden; }
+    .hud-cat:last-child { margin-bottom: 0; }
+    .hud-cat-head { width: 100%; background: transparent; color: var(--text); display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; font-size: 0.84rem; font-weight: 700; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); border-radius: 0; }
+    .hud-cat-head:hover { background: rgba(255,255,255,0.04); opacity: 1; }
+    .hud-cat-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.81rem; }
     .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .hud-mini-btns { display: flex; gap: 5px; flex-wrap: wrap; }
-    .hud-mini-btns button { padding: 4px 8px; font-size: 0.74rem; }
+    .hud-mini-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hud-mini-btns button { padding: 5px 9px; font-size: 0.74rem; border-radius: 6px; }
 
-    footer { margin-top: 20px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+    /* Floating Farm Timer HUD */
+    .farm-timer-hud {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 180;
+      background: rgba(19, 24, 35, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 8px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100vw - 24px);
+    }
+    .farm-timer-hud.show { display: flex; }
+    .farm-timer-hud .ft-clock { font-family: monospace; font-size: 1.08rem; font-weight: 800; color: var(--emerald); min-width: 60px; text-align: center; }
+    .farm-timer-hud .ft-clock.paused { color: var(--gold); }
+    .farm-timer-hud .ft-val { font-size: 0.82rem; font-weight: 700; color: var(--gold); }
+    .farm-timer-hud .ft-btns { display: flex; gap: 6px; }
+    .farm-timer-hud button { padding: 5px 10px; font-size: 0.76rem; border-radius: 999px; }
+
+    footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: 0.79rem; }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- 1. Header Limpo -->
     <header>
       <div>
         <h1>GW2 Tracker & Assistente</h1>
-        <p>Versão Web <strong id="versionLabel">v3.8</strong> • <span id="headerGoalLabel">Meta semanal: <strong>500g</strong></span> • Rotas Blish HUD+ & TP Chain</p>
+        <p>Versão Web <strong id="versionLabel">v3.8</strong> • <span id="headerGoalLabel">Meta semanal: <strong>500g</strong></span> • Rotas & TP Chain</p>
       </div>
       <div class="header-actions">
-        <span class="badge" id="modeBadge">Modo Offline / Pronto</span>
+        <span class="badge ok" id="modeBadge">Modo Demo / Prévia</span>
         <button class="update-btn" onclick="openUpdateModal()">Atualizar Versão</button>
       </div>
     </header>
 
-    <div class="update-banner" id="updateBanner">
-      <span id="updateBannerText">Nova melhoria disponível! Clique para aplicar e recarregar o painel.</span>
-      <button onclick="openUpdateModal()">Aplicar Atualização</button>
-    </div>
-
-    <div id="alarmBanner" style="display:none; cursor:pointer; background:rgba(176,124,255,0.16); border:1px solid var(--purple); border-radius:12px; padding:12px 14px; margin-bottom:14px;" onclick="ackAlarmBanner()">
+    <!-- Banner de Alarme Interativo -->
+    <div id="alarmBanner" onclick="ackAlarmBanner()">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <strong id="alarmBannerTitle" style="color:var(--purple); font-size:0.94rem;">⏰ Alarme Disparado</strong>
         <span class="badge ok">Clique aqui para silenciar, fechar e copiar TP</span>
       </div>
-      <div id="alarmBannerBody" style="font-size:0.85rem; color:var(--text); margin-top:4px;"></div>
+      <div id="alarmBannerBody" style="font-size:0.84rem; color:var(--text); margin-top:4px;"></div>
     </div>
 
-    <div id="marketAlertsBar" style="display:none; background:rgba(245,196,81,0.10); border:1px solid rgba(245,196,81,0.45); border-radius:12px; padding:12px 14px; margin-bottom:14px;">
+    <!-- Banner de Alertas de Mercado & Craft -->
+    <div id="marketAlertsBar">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-        <strong style="color:var(--gold); font-size:0.9rem;">🔔 Alertas de Mercado & Oportunidades de Venda/Craft</strong>
-        <button class="secondary" style="padding:3px 9px; font-size:0.75rem;" onclick="document.getElementById('marketAlertsBar').style.display='none'">Dispensar</button>
+        <strong style="color:var(--gold); font-size:0.88rem;">🔔 Alertas de Mercado & Oportunidades de Venda/Craft</strong>
+        <button class="secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="document.getElementById('marketAlertsBar').style.display='none'">Dispensar</button>
       </div>
-      <div id="marketAlertsList" style="display:flex; flex-direction:column; gap:5px; font-size:0.84rem; color:var(--text);"></div>
+      <div id="marketAlertsList" style="display:flex; flex-direction:column; gap:5px; font-size:0.82rem; color:var(--text);"></div>
     </div>
 
+    <!-- 2. Barra de API Compacta -->
     <div class="api-bar">
       <input type="text" id="apiKeyInput" placeholder="Cole sua API Key (account, wallet, characters, progression, tradingpost, inventories)" />
       <button onclick="connectApi()">Conectar</button>
       <button class="secondary" onclick="loadDemo()">Demo</button>
       <button class="secondary" onclick="toggleHudDrawer()">HUD Organizado</button>
-      <details style="width:100%;">
-        <summary style="cursor:pointer; color:var(--muted); font-size:0.82rem;">Mais ações de sincronização (TP / Auto-Sync / Limpar)</summary>
+      <details style="width:100%; margin-top:2px;">
+        <summary style="cursor:pointer; color:var(--muted); font-size:0.81rem; user-select:none;">Mais ações de sincronização (TP / Auto-Sync / Limpar)</summary>
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
           <button class="secondary" onclick="refreshMarket()">Atualizar Mercado TP</button>
           <button class="secondary" onclick="toggleMarketAutoSync()" id="marketAutoSyncBtn">Mercado Auto: 3m</button>
@@ -140,227 +201,283 @@
           <button class="secondary" onclick="clearApi()">Limpar API</button>
         </div>
       </details>
-      <div id="apiStatus">Pronto para conectar. Mercado TP usa API pública do GW2 (sem chave).</div>
-    </div>
-
-    <div class="kpis">
-      <div class="kpi gold">
-        <div class="label" id="kpiGoldLabel">Ouro Atual (Meta: 500g)</div>
-        <div class="value" id="kpiGold">0g 00s 00c</div>
-        <div class="progress"><div id="goldBar"></div></div>
-        <div id="goalMetaSub" style="font-size:0.74rem; color:var(--muted); margin-top:6px;">Ritmo: —</div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center;">
-          <input type="number" id="goalGoldInput" min="0" step="10" value="500" title="Meta em ouro (g)" style="width:76px; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:4px 6px; border-radius:6px; font-size:0.78rem;" onchange="saveGoalConfig()" />
-          <select id="goalPeriodSelect" style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:4px 6px; border-radius:6px; font-size:0.78rem;" onchange="saveGoalConfig()">
-            <option value="weekly">Semanal</option>
-            <option value="monthly">Mensal</option>
-            <option value="free">Meta livre</option>
-            <option value="none">Sem meta</option>
-          </select>
-        </div>
+      <div id="apiHelpBox" style="width:100%; background:var(--card-2); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:0.81rem; color:var(--muted); margin-top:2px;">
+        <strong style="color:var(--gold);">Não tem API Key?</strong>
+        <a href="https://account.arena.net/applications" target="_blank" rel="noopener" style="color:var(--blue); font-weight:600; margin-left:6px;">Abrir painel da ArenaNet</a>
+        <ol style="margin:6px 0 0 18px; line-height:1.45;">
+          <li>Entre com sua conta da ArenaNet e clique em <strong>New Key</strong>.</li>
+          <li>Dê um nome e marque: <code>account</code>, <code>wallet</code>, <code>characters</code>, <code>progression</code>, <code>tradingpost</code> e <code>inventories</code>.</li>
+          <li>Copie a chave gerada, cole acima e clique em <strong>Conectar</strong> (é somente leitura; você pode revogar quando quiser).</li>
+        </ol>
       </div>
-      <div class="kpi purple">
-        <div class="label">Volatile Magic</div>
-        <div class="value" id="kpiVM">0</div>
-      </div>
-      <div class="kpi blue">
-        <div class="label">Rota Selecionada (TP Est.)</div>
-        <div class="value" id="kpiRouteProfit">0g/h</div>
-      </div>
-      <div class="kpi emerald">
-        <div class="label">Objetivos Auto-Confirmados</div>
-        <div class="value" id="kpiAuto">0 / 0</div>
+      <div id="apiStatus">Prévia interativa carregada com dados de demonstração. Mercado TP e catálogo de moedas usam API pública do GW2 quando online.</div>
+      <div id="activeCharBar" style="display:none; width:100%; background:rgba(176,124,255,0.1); border:1px solid rgba(176,124,255,0.35); border-radius:8px; padding:8px 12px; font-size:0.82rem; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <span id="activeCharText">🎭 Personagem ativo: —</span>
+        <span class="badge purple" id="activeCharMeta">—</span>
       </div>
     </div>
-
+    /* 4. Abas Principais */
     <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('rotas', this)">Rotas & Blish HUD (TP Chain)</button>
+      <button class="tab-btn active" onclick="showTab('home', this)">🏠 Home (Resumo)</button>
+      <button class="tab-btn" onclick="showTab('rotas', this)">Rotas (TP Chain)</button>
       <button class="tab-btn" onclick="showTab('mercado', this)">Mercado TP ao Vivo</button>
       <button class="tab-btn" onclick="showTab('upgrades', this)">Material Upgrades & Banco</button>
-      <button class="tab-btn" onclick="showTab('rotina', this)">Rotina Auto-API</button>
-      <button class="tab-btn" onclick="showTab('alarmes', this)">Alarmes & Personalização</button>
+      <button class="tab-btn" onclick="showTab('moedas', this)">Moedas (Wallet)</button>
+      <button class="tab-btn" onclick="showTab('rotina', this)" style="position:relative;">
+        Rotina do dia
+        <span id="rotinaTabDot" class="hud-notif-dot" title="Itens pendentes na Rotina do dia"></span>
+      </button>
+      <button class="tab-btn" onclick="showTab('alarmes', this)">Alarmes</button>
       <button class="tab-btn" onclick="showTab('wikiyt', this)">Wiki GW2 & YouTube</button>
       <button class="tab-btn" onclick="showTab('assistente', this)">Construtor de Rota (Gemini)</button>
     </div>
 
-    <div id="rotas" class="panel active">
-      <h2>Rotas de Farm (Superior ao Blish HUD) — Com Valor de Mercado & TP para a Próxima Fazenda</h2>
-      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
-        <label style="color:var(--muted); font-size:0.88rem;">Escolher Rota:</label>
-        <select id="routeSelect" onchange="renderRoutes()">
-          <option value="flax_chain">Circuito Flax + Recursos (Solo)</option>
-          <option value="wood_chain">Circuito Madeira Elder/Ancient (Solo)</option>
-          <option value="fishing_chain">Circuito Pesca Lucrativa (Ambergris)</option>
-          <option value="meta_chain">Trem de Metas (Octovine → Chak → Matriarch → Dragonfall)</option>
-        </select>
-        <button class="secondary" onclick="copyAllWaypoints()">Copiar Todos os TPs da Rota</button>
-        <button id="farmStartBtn" onclick="startFarmSession()">▶ START Farm</button>
-        <button class="secondary" id="farmPauseBtn" onclick="togglePauseFarmSession()" disabled>⏸ Pausar</button>
-        <button class="secondary" id="farmFinishBtn" onclick="finishFarmSession()" disabled>⏹ Finalizar & Somar</button>
-        <span class="badge" id="farmSessionStatus">Sessão: parado • 00:00</span>
+    <!-- ABA 0: HOME (ESTILO SHUGO.GG) -->
+    <div id="home" class="panel active">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0;">🏠 Home — Tudo o que falta, de relance</h2>
+          <p style="color:var(--muted); font-size:0.82rem; margin-top:2px;">Inspirado no painel central do Shugo.GG: pendências antes do reset, próximos eventos e personagens.</p>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="badge ok" id="homeResetCountdown">Reset diário em --h --m</span>
+          <button class="secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="toggleHudDrawer()">🧭 Abrir HUD Flutuante</button>
+        </div>
       </div>
 
-      <div id="farmSessionBox" class="card-sub" style="margin-bottom:14px;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-          <h3 style="margin:0;">Contador de Coleta ao Vivo (Mercado TP)</h3>
-          <div>
-            <span class="badge ok" id="farmLiveGross">Bruto: 0g 00s 00c</span>
-            <span class="badge warn" id="farmLiveNet">Líquido (-15%): 0g 00s 00c</span>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card-sub">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="margin:0;">⏰ Próximos Eventos (Contagem Regressiva)</h3>
+            <button class="secondary" style="padding:3px 8px; font-size:0.72rem;" onclick="jumpToTab('alarmes')">Alarmes</button>
+          </div>
+          <div id="homeNextEvents" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+
+        <div class="card-sub">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="margin:0;">⚠️ Pendente Antes do Reset</h3>
+            <button class="secondary" style="padding:3px 8px; font-size:0.72rem;" onclick="jumpToTab('rotina')">Abrir Rotina</button>
+          </div>
+          <div id="homePendingList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+
+      <div class="card-sub">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+          <h3 style="margin:0;">🎭 Seus Personagens</h3>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="badge purple" id="homeCharCount">0 personagens</span>
+            <button class="secondary" id="homeCharsToggleBtn" style="display:none; padding:3px 9px; font-size:0.74rem;" onclick="toggleCharsList()">Mostrar todos (0)</button>
           </div>
         </div>
-        <div id="farmCollectorControls" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;"></div>
-        <div id="farmSummaryReport" style="display:none; margin-top:12px; padding:12px; background:var(--bg); border:1px solid var(--emerald); border-radius:8px;"></div>
-      </div>
-      <div id="routeStepsContainer"></div>
-    </div>
-
-    <div id="mercado" class="panel">
-      <h2>Mercado TP ao Vivo — Valorização do Dia & Vendas</h2>
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-        <p style="color:var(--muted); font-size:0.86rem; margin:0;">Valores puxados de <code>/v2/commerce/prices</code> (com fallback estimado). A variação do dia compara com a primeira leitura salva hoje no navegador.</p>
-        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-          <span class="badge ok" id="marketSyncStatus">Auto-Sync Mercado: ativo (a cada 3 min)</span>
-          <button class="secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="resetDailyBaseline()">Zerar Base do Dia</button>
-        </div>
-      </div>
-
-      <div class="kpis" style="margin-bottom:14px;">
-        <div class="kpi emerald">
-          <div class="label">Maior Valorização Hoje</div>
-          <div class="value" id="mktTopGainer" style="font-size:1.1rem;">—</div>
-        </div>
-        <div class="kpi gold">
-          <div class="label">Minhas Vendas Hoje (API)</div>
-          <div class="value" id="mktMySalesToday" style="font-size:1.1rem;">0 itens (0g)</div>
-        </div>
-        <div class="kpi blue">
-          <div class="label">Listagens Ativas (Vendendo)</div>
-          <div class="value" id="mktActiveListings" style="font-size:1.1rem;">0</div>
-        </div>
-        <div class="kpi purple">
-          <div class="label">Giro Estimado no Dia (Oferta)</div>
-          <div class="value" id="mktTotalTurnover" style="font-size:1.1rem;">0 un.</div>
-        </div>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Recurso / Item</th>
-            <th>Compra (Buy)</th>
-            <th>Venda (Sell)</th>
-            <th>Valorização Hoje</th>
-            <th>Vendas Est. (Dia)*</th>
-            <th>Líquido Est. (-15%)</th>
-          </tr>
-        </thead>
-        <tbody id="marketTableBody"></tbody>
-      </table>
-      <p style="color:var(--muted); font-size:0.76rem; margin-top:6px;">* Como a API pública do GW2 não expõe um contador direto de "vendas globais por dia", o painel estima o giro acompanhando a variação de oferta (<code>sells.quantity</code>) desde a primeira leitura do dia — ou somando as suas transações reais quando a API Key tem permissão <code>tradingpost</code>.</p>
-
-      <div class="grid-2" style="margin-top:16px;">
-        <div class="card-sub">
-          <h3>O Que Está Vendendo Agora (Minhas Listagens Ativas)</h3>
-          <p style="color:var(--muted); font-size:0.78rem; margin-bottom:8px;">Requer permissão <code>tradingpost</code> na API Key.</p>
-          <div id="activeSellsList"><span class="badge">Conecte a API (tradingpost) ou use Modo Demo</span></div>
-        </div>
-        <div class="card-sub">
-          <h3>Minhas Vendas Concluídas Hoje</h3>
-          <p style="color:var(--muted); font-size:0.78rem; margin-bottom:8px;">Últimas vendas em <code>/v2/commerce/transactions/history/sells</code>.</p>
-          <div id="historySellsList"><span class="badge">Conecte a API (tradingpost) ou use Modo Demo</span></div>
-        </div>
+        <div id="homeCharsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;"></div>
       </div>
     </div>
 
+    <!-- ABA 1: ROTAS -->
+    <div id="rotas" class="panel">
+      <h2>Rotas de Farm — Sob Demanda (Gemini)</h2>
+      <div id="routesEmptyState" class="card-sub" style="text-align:center; padding:26px 18px; margin-bottom:14px;">
+        <div style="font-size:1.8rem; margin-bottom:6px;">🧭</div>
+        <h3 style="color:var(--gold); margin-bottom:6px;">Nenhuma rota ativa no momento</h3>
+        <p style="color:var(--muted); font-size:0.86rem; max-width:520px; margin:0 auto 14px;">
+          Para começar, diga ao <strong>Gemini</strong> o que você quer farmar (solo, pesca, madeira, metas, ouro/hora ou tempo disponível). Ele monta todo o processo de rotina com waypoints de entrada e saída para você!
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+          <button onclick="jumpToTab('assistente')">✨ Pedir Rotina ao Gemini</button>
+          <button class="secondary" onclick="quickGenerateRoute('flax_chain')">Sugerir Flax (Solo)</button>
+          <button class="secondary" onclick="quickGenerateRoute('fishing_chain')">Sugerir Pesca (Ambergris)</button>
+          <button class="secondary" onclick="quickGenerateRoute('meta_chain')">Sugerir Trem de Metas</button>
+        </div>
+      </div>
 
+      <div id="routesActiveContent" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px;">
+          <label style="color:var(--muted); font-size:0.84rem;">Rota:</label>
+          <select id="routeSelect" onchange="renderRoutes(); syncHudDrawer();">
+            <option value="flax_chain">Circuito Flax + Recursos (Solo)</option>
+            <option value="wood_chain">Circuito Madeira Elder/Ancient (Solo)</option>
+            <option value="fishing_chain">Circuito Pesca Lucrativa (Ambergris)</option>
+            <option value="meta_chain">Trem de Metas (Octovine → Chak → Matriarch → Dragonfall)</option>
+          </select>
+          <button class="secondary" onclick="copyAllWaypoints()">Copiar Todos os TPs</button>
+          <button id="farmStartBtn" onclick="startFarmSession()">▶ START Farm</button>
+          <button class="secondary" id="farmPauseBtn" onclick="togglePauseFarmSession()" disabled>⏸ Pausar</button>
+          <button class="secondary" id="farmFinishBtn" onclick="finishFarmSession()" disabled>⏹ Finalizar & Somar</button>
+          <button class="secondary" onclick="clearActiveRoute()">Limpar Rota</button>
+          <span class="badge" id="farmSessionStatus">Sessão: parado • 00:00</span>
+        </div>
+
+        <div class="card-sub" style="margin-bottom:14px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <h3 style="margin:0;">Contador de Coleta ao Vivo (Mercado TP)</h3>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge ok" id="farmLiveGross">Bruto: 0g 00s 00c</span>
+              <span class="badge warn" id="farmLiveNet">Líquido (-15%): 0g 00s 00c</span>
+            </div>
+          </div>
+          <div id="farmCollectorControls" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:8px;"></div>
+          <div id="farmSummaryReport" style="display:none; margin-top:12px; padding:12px; background:var(--bg); border:1px solid var(--emerald); border-radius:8px;"></div>
+        </div>
+
+        <div id="routeStepsContainer"></div>
+      </div>
+    </div>
+
+    <!-- ABA 3: UPGRADES -->
     <div id="upgrades" class="panel">
-      <h2>Material Upgrades (Estilo Forge / Craft) + Verificação de Banco & Armazém</h2>
-      <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">
-        Cálculo inspirado em conversões de materiais (ex.: T5 → T6 no Mystic Forge e refinos): compara o custo real dos insumos no TP contra o valor líquido (-15%) do item final e verifica automaticamente no seu <strong>Armazém de Materiais</strong> (<code>/v2/account/materials</code>) e <strong>Banco</strong> (<code>/v2/account/bank</code>) se você já tem o necessário para fazer o craft.
+      <h2>Material Upgrades (T5 → T6 Mystic Forge) + Banco & Armazém</h2>
+      <div class="kpis" style="margin-bottom:14px;">
+        <div class="kpi emerald"><div class="label">Melhor Upgrade Agora</div><div class="value" id="upgBestName" style="font-size:1.0rem;">—</div></div>
+        <div class="kpi gold"><div class="label">Lucro Líquido Est.</div><div class="value" id="upgBestProfit" style="font-size:1.05rem;">0g 00s 00c</div></div>
+        <div class="kpi blue"><div class="label">Prontos no Banco</div><div class="value" id="upgReadyCount" style="font-size:1.05rem;">0 / 4</div></div>
+        <div class="kpi purple"><div class="label">Alertas Ativos (≥ +3%)</div><div class="value" id="upgAlertCount" style="font-size:1.05rem;">0</div></div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
+        <button class="secondary" onclick="refreshUpgrades()">Recalcular Upgrades & Alertas</button>
+        <span class="badge ok" id="bankSyncBadge">Banco/Armazém simulados (Modo Demo)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Conversão / Upgrade</th>
+              <th>Insumos Necessários</th>
+              <th>No Banco/Armazém</th>
+              <th>Custo TP</th>
+              <th>Venda Líq. (-15%)</th>
+              <th>Lucro / Veredito</th>
+            </tr>
+          </thead>
+          <tbody id="upgradesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ABA 3.5: MOEDAS (WALLET) -->
+    <div id="moedas" class="panel">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+        <h2 style="margin:0;">Moedas do Jogo (Wallet Completa)</h2>
+        <button class="secondary" onclick="refreshCurrencies(false)">Atualizar Moedas (API)</button>
+      </div>
+      <p style="color:var(--muted); font-size:0.84rem; margin-bottom:14px;">
+        Catálogo carregado de <code>/v2/currencies?ids=all</code> e saldos da sua conta via <code>/v2/account/wallet</code> (requer permissão <code>wallet</code> na API Key).
       </p>
 
       <div class="kpis" style="margin-bottom:14px;">
+        <div class="kpi blue">
+          <div class="label">Total de Moedas no Catálogo</div>
+          <div class="value" id="walletTotalCatalog">0</div>
+        </div>
         <div class="kpi emerald">
-          <div class="label">Melhor Upgrade Agora</div>
-          <div class="value" id="upgBestName" style="font-size:1.05rem;">—</div>
+          <div class="label">Moedas que Você Possui (&gt; 0)</div>
+          <div class="value" id="walletOwnedCount">0</div>
         </div>
         <div class="kpi gold">
-          <div class="label">Lucro Líquido Est. (Melhor)</div>
-          <div class="value" id="upgBestProfit" style="font-size:1.05rem;">0s 00c</div>
-        </div>
-        <div class="kpi blue">
-          <div class="label">Prontos para Craftar (Banco)</div>
-          <div class="value" id="upgReadyCount" style="font-size:1.05rem;">0 / 0</div>
-        </div>
-        <div class="kpi purple">
-          <div class="label">Alertas de Alta (≥ +3%)</div>
-          <div class="value" id="upgAlertCount" style="font-size:1.05rem;">0</div>
+          <div class="label">Última Sincronização da Carteira</div>
+          <div class="value" id="walletLastSync" style="font-size:1.05rem;">Modo Demo</div>
         </div>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px;">
-        <button class="secondary" onclick="refreshUpgrades()">Recalcular Upgrades & Alertas</button>
-        <span class="badge" id="bankSyncBadge">Banco/Armazém: conecte com permissão inventories</span>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
+        <input type="text" class="prompt-input" id="walletSearchInput" placeholder="Buscar moeda por nome ou descrição..." style="flex:1; min-width:210px;" oninput="renderWallet()" />
+        <select id="walletCategoryFilter" onchange="renderWallet()">
+          <option value="all">Todas as categorias</option>
+          <option value="general">Gerais / Ouro / Karma</option>
+          <option value="expansion">Expansões & Mapas</option>
+          <option value="instance">Instâncias / PvP / WvW</option>
+          <option value="seasonal">Sazonais / Outras</option>
+        </select>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.83rem; color:var(--text); background:var(--card-2); border:1px solid var(--border); padding:8px 11px; border-radius:8px; cursor:pointer; user-select:none;">
+          <input type="checkbox" id="walletOnlyOwned" onchange="renderWallet()" />
+          Mostrar apenas com saldo (&gt; 0)
+        </label>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Conversão / Upgrade</th>
-            <th>Insumos Necessários (Base)</th>
-            <th>No seu Banco/Armazém</th>
-            <th>Custo TP</th>
-            <th>Venda Líq. (-15%)</th>
-            <th>Lucro / Veredito</th>
-          </tr>
-        </thead>
-        <tbody id="upgradesTableBody"></tbody>
-      </table>
-      <p style="color:var(--muted); font-size:0.76rem; margin-top:8px;">
-        Nota: para o T5 → T6 no Mystic Forge, o cálculo considera a média estatística (~7 T6 por tentativa usando 50 T5 + 1 T6 + 5 Crystalline Dust + 5 Philosopher's Stone). Os alertas de notificação disparam quando um item monitorado valoriza <strong>+3% ou mais</strong> no dia ou quando um upgrade dá lucro líquido positivo com materiais disponíveis no seu banco.
-      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Moeda</th>
+              <th>Categoria</th>
+              <th>ID</th>
+              <th>Saldo Atual</th>
+            </tr>
+          </thead>
+          <tbody id="walletTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
+    <!-- ABA 4: ROTINA DO DIA -->
     <div id="rotina" class="panel">
-      <h2>Confirmação Automática via API</h2>
+      <h2>Rotina do dia</h2>
+      <div id="rotinaMissingBanner" style="display:none; background:rgba(248,113,113,0.12); border:1px solid rgba(248,113,113,0.45); border-radius:10px; padding:10px 12px; margin-bottom:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.83rem;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="width:9px; height:9px; border-radius:999px; background:var(--red); display:inline-block; box-shadow:0 0 8px rgba(248,113,113,0.8);"></span>
+          <span id="rotinaMissingText" style="color:var(--text);">Há itens pendentes na sua rotina de hoje.</span>
+        </div>
+        <button class="secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="dismissRotinaAlert()">Dispensar</button>
+      </div>
       <div class="grid-2">
         <div class="card-sub">
-          <h3>Wizard's Vault — Diárias (API)</h3>
-          <div id="wvDailyList"><span class="badge">Conecte a API ou use Modo Demo</span></div>
+          <h3>Wizard's Vault — Diárias</h3>
+          <div id="wvDailyList"></div>
         </div>
         <div class="card-sub">
-          <h3>Crafts Time-Gated & Baús Diários (API)</h3>
-          <div class="auto-item"><span>Mithrillium</span><span class="badge" id="st_mithril">Pendente</span></div>
-          <div class="auto-item"><span>Elder Spirit Residue</span><span class="badge" id="st_elder">Pendente</span></div>
-          <div class="auto-item"><span>Thick Elonian Cord</span><span class="badge" id="st_elonian">Pendente</span></div>
-          <div class="auto-item"><span>Silk Weaving Thread</span><span class="badge" id="st_silk">Pendente</span></div>
+          <h3>Crafts Time-Gated & Baús Diários</h3>
+          <div id="dailyCraftsDetailList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
           <div class="auto-item"><span>Map Chests</span><span class="badge" id="st_chests">0 detectados</span></div>
           <div class="auto-item"><span>World Bosses</span><span class="badge" id="st_wb">0 concluídos</span></div>
         </div>
       </div>
       <div class="card-sub" style="margin-top:12px;">
-        <h3>Personagens Detectados na API</h3>
-        <div id="charsList"><span class="badge">Aguardando sincronização</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <h3 style="margin:0;">Personagens Detectados na API</h3>
+          <button class="secondary" id="rotinaCharsToggleBtn" style="display:none; padding:3px 9px; font-size:0.74rem;" onclick="toggleCharsList()">Mostrar todos (0)</button>
+        </div>
+        <div id="charsList"></div>
       </div>
     </div>
 
-
+    <!-- ABA 5: ALARMES & PERSONALIZAÇÃO -->
     <div id="alarmes" class="panel">
-      <h2>Alarmes de Boss / Reset & Personalização de Avisos</h2>
+      <h2>Alarmes de Boss / Reset & Personalização</h2>
       <div class="grid-2">
         <div class="card-sub">
-          <h3>Criar Alarme (Boss da Rotina ou Reset)</h3>
+          <h3>Criar Alarme</h3>
           <div style="display:flex; flex-direction:column; gap:8px;">
             <select id="alarmPresetSelect" onchange="applyAlarmPreset()">
-              <option value="tequatl|[&BNABAAA=]|Tequatl the Sunless">Boss: Tequatl the Sunless</option>
-              <option value="triple_trouble|[&BKoBAAA=]|Triple Trouble">Boss: Triple Trouble</option>
-              <option value="octovine|[&BAIIAAA=]|Octovine (Auric Basin)">Meta: Octovine (Auric Basin)</option>
-              <option value="chak|[&BPUHAAA=]|Chak Gerent (Tangled Depths)">Meta: Chak Gerent</option>
-              <option value="reset|[&BBIAAAA=]|Daily Reset (00:00 UTC / 21:00 BRT)">Reset Diário do Servidor</option>
+              <optgroup label="Convergences (SotO / Janthir)">
+                <option value="conv_soto|[&BM8NAAA=]|Convergence (Outer Nayos / Wizard's Tower)">Convergence: SotO (Wizard's Tower)</option>
+                <option value="conv_jw|[&BJwOAAA=]|Convergence: Mount Balrior (Janthir)">Convergence: Mount Balrior (Janthir)</option>
+              </optgroup>
+              <optgroup label="Grandes Metas Lucrativos">
+                <option value="dragons_end|[&BMgMAAA=]|Dragon's End (Soo-Won)">Meta: Dragon's End (Soo-Won)</option>
+                <option value="dragonfall|[&BN4LAAA=]|Dragonfall (Volatile Magic)">Meta: Dragonfall (Volatile Magic)</option>
+                <option value="drizzlewood|[&BHIMAAA=]|Drizzlewood Coast">Meta: Drizzlewood Coast</option>
+                <option value="octovine|[&BAIIAAA=]|Octovine (Auric Basin)">Meta: Octovine (Auric Basin)</option>
+                <option value="chak|[&BPUHAAA=]|Chak Gerent (Tangled Depths)">Meta: Chak Gerent (Tangled Depths)</option>
+                <option value="matriarch|[&BAgIAAA=]|Wyvern Matriarch (Verdant Brink)">Meta: Wyvern Matriarch (Verdant Brink)</option>
+                <option value="dragons_stand|[&BBAIAAA=]|Dragon's Stand (Mouth of Mordremoth)">Meta: Dragon's Stand (HoT)</option>
+                <option value="dragonstorm|[&BAkMAAA=]|Dragonstorm (Eye of the North)">Meta: Dragonstorm (EoN)</option>
+                <option value="pinata|[&BLsKAAA=]|Choya Piñata (Crystal Oasis)">Meta: Choya Piñata (PoF)</option>
+                <option value="battle_la|[&BBAEAAA=]|Battle for Lion's Arch">Meta: Battle for Lion's Arch</option>
+              </optgroup>
+              <optgroup label="World Bosses & Eventos Diários">
+                <option value="tequatl|[&BNABAAA=]|Tequatl the Sunless">Boss: Tequatl the Sunless</option>
+                <option value="triple_trouble|[&BKoBAAA=]|Triple Trouble">Boss: Triple Trouble</option>
+                <option value="karka_queen|[&BNUGAAA=]|Karka Queen (Southsun Cove)">Boss: Karka Queen (Southsun)</option>
+                <option value="shatterer|[&BE4DAAA=]|The Shatterer">Boss: The Shatterer</option>
+                <option value="claw_jormag|[&BHoCAAA=]|Claw of Jormag">Boss: Claw of Jormag</option>
+                <option value="lla|[&BDoBAAA=]|Ley-Line Anomaly (Mystic Coin)">Evento: Ley-Line Anomaly (Mystic Coin)</option>
+                <option value="reset|[&BBIAAAA=]|Daily Reset (00:00 UTC)">Reset: Daily Reset (00:00 UTC)</option>
+              </optgroup>
             </select>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input type="text" class="prompt-input" id="alarmLabelInput" placeholder="Nome do alarme" value="Tequatl the Sunless" style="flex:1; min-width:160px;" />
-              <input type="text" class="prompt-input" id="alarmWpInput" placeholder="Waypoint [&...=]" value="[&BNABAAA=]" style="width:140px;" />
+              <input type="text" class="prompt-input" id="alarmLabelInput" value="Tequatl the Sunless" style="flex:1; min-width:150px;" />
+              <input type="text" class="prompt-input" id="alarmWpInput" value="[&BNABAAA=]" style="width:130px;" />
               <input type="time" id="alarmTimeInput" value="21:00" style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:8px; border-radius:8px;" />
             </div>
             <button onclick="addCustomAlarm()">+ Adicionar Alarme</button>
@@ -369,24 +486,12 @@
         </div>
 
         <div class="card-sub">
-          <h3>Personalização de Avisos & Água (a cada 2h)</h3>
-          <div class="auto-item">
-            <span>Lembrete de beber água (a cada 2h)</span>
-            <input type="checkbox" id="prefWaterEnabled" checked onchange="savePrefs()" />
-          </div>
-          <div class="auto-item">
-            <span>Alertas de valorização do mercado (+3%)</span>
-            <input type="checkbox" id="prefMarketAlerts" checked onchange="savePrefs()" />
-          </div>
-          <div class="auto-item">
-            <span>Alertas de craft lucrativo no banco</span>
-            <input type="checkbox" id="prefCraftAlerts" checked onchange="savePrefs()" />
-          </div>
-          <div class="auto-item">
-            <span>Efeito sonoro nos alarmes de boss/reset</span>
-            <input type="checkbox" id="prefSoundEnabled" checked onchange="savePrefs()" />
-          </div>
-          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <h3>Preferências de Avisos & Saúde</h3>
+          <div class="auto-item"><span>Lembrete de beber água (a cada 2h)</span><input type="checkbox" id="prefWaterEnabled" checked onchange="savePrefs()" /></div>
+          <div class="auto-item"><span>Alertas de valorização do mercado (+3%)</span><input type="checkbox" id="prefMarketAlerts" checked onchange="savePrefs()" /></div>
+          <div class="auto-item"><span>Alertas de craft lucrativo no banco</span><input type="checkbox" id="prefCraftAlerts" checked onchange="savePrefs()" /></div>
+          <div class="auto-item"><span>Efeito sonoro nos alarmes (Web Audio API)</span><input type="checkbox" id="prefSoundEnabled" checked onchange="savePrefs()" /></div>
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
             <button class="secondary" onclick="triggerWaterReminder(true)">Testar Aviso de Água</button>
             <button class="secondary" onclick="triggerAlarm({ id:'test', label:'Tequatl the Sunless', wp:'[&BNABAAA=]', time:'AGORA' })">Testar Alarme + TP</button>
           </div>
@@ -394,69 +499,141 @@
       </div>
     </div>
 
+    <!-- ABA 6: WIKI & YOUTUBE -->
     <div id="wikiyt" class="panel">
-      <h2>Base Oficial — Guild Wars 2 Wiki & YouTube Recente</h2>
-      <table>
-        <thead><tr><th>Categoria</th><th>Wiki Oficial</th><th>YouTube (Mais Recentes)</th></tr></thead>
-        <tbody>
-          <tr><td>Flax Farm</td><td><a class="yt-link" target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/Flax_Seed">Flax Seed</a></td><td><a class="yt-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=GW2+flax+farm+route&sp=CAI%253D">Recentes</a></td></tr>
-          <tr><td>Elder / Ancient Wood</td><td><a class="yt-link" target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/Elder_Wood_Log">Elder Wood Log</a></td><td><a class="yt-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=GW2+wood+farm+route&sp=CAI%253D">Recentes</a></td></tr>
-          <tr><td>Pesca (Ambergris)</td><td><a class="yt-link" target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/Fishing">Fishing</a></td><td><a class="yt-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=GW2+fishing+gold+farm&sp=CAI%253D">Recentes</a></td></tr>
-          <tr><td>Event Timers</td><td><a class="yt-link" target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/Event_timers">Event Timers</a></td><td><a class="yt-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=GW2+meta+event+train+gold&sp=CAI%253D">Recentes</a></td></tr>
-        </tbody>
-      </table>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;">📚 Wiki GW2 & Vídeos do YouTube (Base para Rotinas)</h2>
+          <p style="color:var(--muted); font-size:0.83rem; margin-top:2px;">Use as páginas oficiais da Wiki e guias em vídeo como referência direta para montar ou aplicar suas rotinas de farm.</p>
+        </div>
+        <button class="secondary" onclick="jumpToTab('assistente')">✨ Criar Rota no Gemini</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria / Rotina</th>
+              <th>Referência Wiki (Oficial)</th>
+              <th>Vídeo / Guia YouTube</th>
+              <th>Ação Rápida</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Flax Farm (Linho + VM)</strong><div style="font-size:0.74rem; color:var(--muted);">Draconis Mons, Jaka Itzel, TD</div></td>
+              <td><a class="yt-link" target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/Flax_Seed">Flax Seed (Wiki)</a></td>
+              <td>
+                <a class="yt-link" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=I2nDUCXwCiw">GamingWithShoe — Flax (7 locais)</a><br/>
+                <a class="yt-link" style="font-size:0.76rem; color:var(--muted);" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=GW2+flax+farm+route&sp=CAI%253D">Ver mais recentes no YT →</a>
+              </td>
+              <td><button class="wp" onclick="quickGenerateRoute('flax_chain'); jumpToTab('rotas');">Usar na Rota</button></td>
+            </tr>
+            <tr>
+              <td><strong>Elder / Ancient Wood</strong><div style="font-size:0.74rem; color:var(--muted);">Malchor's Leap, Cursed Shore</div></td>
+              <td><a class="yt-link" target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/Elder_Wood_Log">Elder Wood Log (Wiki)</a></td>
+              <td>
+                <a class="yt-link" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=nLVYMm2Lk60">RawrGamingWithT — Elder Wood Farm</a><br/>
+                <a class="yt-link" style="font-size:0.76rem; color:var(--muted);" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=GW2+wood+farm+route&sp=CAI%253D">Ver mais recentes no YT →</a>
+              </td>
+              <td><button class="wp" onclick="quickGenerateRoute('wood_chain'); jumpToTab('rotas');">Usar na Rota</button></td>
+            </tr>
+            <tr>
+              <td><strong>Pesca Lucrativa (Ambergris)</strong><div style="font-size:0.74rem; color:var(--muted);">Seitung Province, New Kaineng</div></td>
+              <td><a class="yt-link" target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/Fishing">Fishing (Wiki)</a></td>
+              <td>
+                <a class="yt-link" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=ZkITkEq_v2U">SyrmaGaming — Ultimate Fishing Guide</a><br/>
+                <a class="yt-link" style="font-size:0.76rem; color:var(--muted);" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=GW2+fishing+gold+farm&sp=CAI%253D">Ver mais recentes no YT →</a>
+              </td>
+              <td><button class="wp" onclick="quickGenerateRoute('fishing_chain'); jumpToTab('rotas');">Usar na Rota</button></td>
+            </tr>
+            <tr>
+              <td><strong>Trem de Metas (Ouro/h)</strong><div style="font-size:0.74rem; color:var(--muted);">Octovine, Chak, Matriarch, Dragonfall</div></td>
+              <td><a class="yt-link" target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/Event_timers">Event Timers (Wiki)</a></td>
+              <td>
+                <a class="yt-link" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=y0TDGOcfVIA">rubyburritog — 5 Best Metas for Gold</a><br/>
+                <a class="yt-link" style="font-size:0.76rem; color:var(--muted);" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=GW2+meta+event+train+gold&sp=CAI%253D">Ver mais recentes no YT →</a>
+              </td>
+              <td><button class="wp" onclick="quickGenerateRoute('meta_chain'); jumpToTab('rotas');">Usar na Rota</button></td>
+            </tr>
+            <tr>
+              <td><strong>Alt Parking (Baús Diários)</strong><div style="font-size:0.74rem; color:var(--muted);">Bjora Marches, New Kaineng, Seitung</div></td>
+              <td><a class="yt-link" target="_blank" rel="noopener" href="https://wiki.guildwars2.com/wiki/Chest">Chests / Map Bonuses (Wiki)</a></td>
+              <td>
+                <a class="yt-link" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=ZcAnatF_8SE">DarensHero — Best Alt Parking Spots</a><br/>
+                <a class="yt-link" style="font-size:0.76rem; color:var(--muted);" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=GW2+best+alt+parking+spots&sp=CAI%253D">Ver mais recentes no YT →</a>
+              </td>
+              <td><button class="wp" onclick="copyWp('[&BCcMAAA=]', 'Bjora Parking')">Copiar TP Bjora</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
+    <!-- ABA 7: ASSISTENTE -->
     <div id="assistente" class="panel">
-      <h2>Construtor de Rota com Gemini (Pedido Personalizado + Encadeamento de TP)</h2>
-      <p style="color:var(--muted); font-size:0.86rem; margin-bottom:8px;">Peça a rota que você quer (ex.: <em>"quero farmar flax, madeira de lei e ambergris em 1h com TP no final de cada parada"</em>):</p>
+      <h2>Construtor de Rota (Gemini)</h2>
+      <p style="color:var(--muted); font-size:0.84rem; margin-bottom:8px;">Descreva a rota que você deseja e gere o prompt pronto com seus preços atuais de TP e metas:</p>
       <input type="text" class="prompt-input" id="customFarmRequest" value="Quero uma rota solo com foco em recursos caros no TP, com TP de saída no final de cada fazenda para a próxima." oninput="updatePrompt()" />
       <textarea id="geminiPrompt" readonly></textarea>
-      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
-        <button onclick="copyPrompt()">Copiar Prompt para o Gemini</button>
-        <button class="secondary" onclick="applyCustomRouteFromText()">Gerar Rota Local Agora (Preview)</button>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+        <button onclick="copyPrompt()">Copiar Prompt</button>
+        <button class="secondary" onclick="applyCustomRouteFromText()">Aplicar Rota na Aba Principal</button>
       </div>
     </div>
 
-    <footer>GW2 Tracker & Assistente • Versão Web v3.8 • Blish HUD+ • Mercado TP • Atualização Modular</footer>
+    <footer>GW2 Tracker & Assistente • Versão Web v3.8 • Prévia Interativa (Modo Demo Ativo)</footer>
   </div>
 
-  <!-- Modal de Atualização -->
-  <div class="modal-backdrop" id="updateModal">
-    <div class="modal">
-      <h3>Atualizar GW2 Tracker & Assistente</h3>
-      <p>Versão atual: <strong id="modalCurrentVersion">v3.8</strong>. Como o arquivo roda direto no navegador, você pode:</p>
-      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
-        <button class="secondary" onclick="hardReloadApp()">1. Recarregar Página e Dados (Cache Limpo)</button>
-        <label class="badge ok" style="padding:10px; border-radius:8px; cursor:pointer; text-align:center;">
-          2. Carregar novo arquivo <strong>.html</strong> atualizado aqui
-          <input type="file" accept=".html" style="display:none;" onchange="importNewHtml(event)" />
-        </label>
-        <button class="secondary" onclick="checkRemoteUpdate()">3. Verificar atualização remota (URL opcional)</button>
-      </div>
-      <div style="margin-bottom:12px;">
-        <label style="font-size:0.78rem; color:var(--muted);">URL de manifesto JSON (opcional, para quando hospedar online):</label>
-        <input type="text" class="prompt-input" id="updateUrlInput" placeholder="https://seu-link/version.json" style="margin-top:4px;" />
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span id="updateCheckStatus" style="font-size:0.8rem; color:var(--muted);">Sua API Key permanece salva ao atualizar.</span>
-        <button onclick="closeUpdateModal()">Fechar</button>
-      </div>
+  <!-- HUD Flutuante do Relógio de Farm (Play / Pausa / Acabou) -->
+  <div id="farmTimerHud" class="farm-timer-hud" role="region" aria-label="Relógio da Sessão de Farm">
+    <span style="font-size:0.8rem; color:var(--muted); font-weight:600;">⏱ Farm</span>
+    <span id="ftClock" class="ft-clock">00:00</span>
+    <span id="ftNetVal" class="ft-val">0g 00s 00c</span>
+    <div class="ft-btns">
+      <button id="ftPlayPauseBtn" onclick="togglePauseFarmSession()" title="Play / Pausa">⏸ Pausa</button>
+      <button class="update-btn" onclick="finishFarmSession()" title="Encerrar e somar tudo">🏁 Acabou</button>
     </div>
   </div>
 
-
-  <button class="hud-fab" onclick="toggleHudDrawer()" title="Abrir HUD Categorizado">🧭 HUD</button>
+  <!-- 5. HUD Categorizado Flutuante -->
+  <button class="hud-fab" id="hudFabBtn" onclick="toggleHudDrawer()" title="Abrir HUD Categorizado">
+    🧭 HUD
+    <span class="hud-notif-dot" id="hudNotifDot" aria-label="Notificações pendentes"></span>
+  </button>
   <aside class="hud-drawer" id="hudDrawer" aria-label="HUD Categorizado">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong style="color:var(--gold); font-size:0.95rem;">HUD Categorizado</strong>
-      <button class="secondary" style="padding:4px 9px; font-size:0.75rem;" onclick="toggleHudDrawer()">Fechar</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px;">
+      <strong style="color:var(--gold); font-size:0.92rem;">HUD Categorizado</strong>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button class="secondary" style="padding:3px 8px; font-size:0.8rem;" onclick="toggleHudCat('hudSettings')" title="Personalização do App" aria-label="Personalização do App">⚙️</button>
+        <button class="secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="toggleHudDrawer()">Fechar</button>
+      </div>
+    </div>
+
+    <div class="hud-cat" id="hudSettingsWrap" style="margin-bottom:10px; border-color:rgba(245,196,81,0.4);">
+      <div class="hud-cat-body" id="hudSettings" style="display:none;">
+        <strong style="color:var(--gold); font-size:0.8rem;">⚙️ Personalização do App</strong>
+        <label class="hud-row" style="cursor:pointer;"><span>Lembrete de água (2h)</span><input type="checkbox" id="hudPrefWater" checked onchange="syncPrefFromHud('waterEnabled', this.checked)" /></label>
+        <label class="hud-row" style="cursor:pointer;"><span>Alertas de mercado (+3%)</span><input type="checkbox" id="hudPrefMarket" checked onchange="syncPrefFromHud('marketAlerts', this.checked)" /></label>
+        <label class="hud-row" style="cursor:pointer;"><span>Alertas de craft no banco</span><input type="checkbox" id="hudPrefCraft" checked onchange="syncPrefFromHud('craftAlerts', this.checked)" /></label>
+        <label class="hud-row" style="cursor:pointer;"><span>Som nos alarmes</span><input type="checkbox" id="hudPrefSound" checked onchange="syncPrefFromHud('soundEnabled', this.checked)" /></label>
+      </div>
+    </div>
+
+    <div id="hudLatestNotif" style="display:none; background:rgba(248,113,113,0.12); border:1px solid rgba(248,113,113,0.45); border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:0.8rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+        <strong id="hudLatestNotifTitle" style="color:var(--red);">🔔 Nova Notificação</strong>
+        <button class="secondary" style="padding:2px 7px; font-size:0.7rem;" onclick="dismissHudNotifBox()">OK</button>
+      </div>
+      <div id="hudLatestNotifBody" style="color:var(--text);"></div>
     </div>
 
     <div class="hud-cat">
       <button class="hud-cat-head" onclick="toggleHudCat('hudFarm')"><span>🌾 Farm & Sessão</span><span>▾</span></button>
       <div class="hud-cat-body" id="hudFarm">
-        <div class="hud-row"><span class="badge" id="hudFarmStatus">Parado • 00:00</span><strong id="hudFarmNet" style="color:var(--gold);">0g 00s 00c</strong></div>
+        <div class="hud-row">
+          <span class="badge" id="hudFarmStatus">Parado • 00:00</span>
+          <strong id="hudFarmNet" style="color:var(--gold);">0g 00s 00c</strong>
+        </div>
         <div class="hud-mini-btns">
           <button onclick="startFarmSession(); syncHudDrawer();">▶ START</button>
           <button class="secondary" onclick="togglePauseFarmSession(); syncHudDrawer();">⏸ Pausa</button>
@@ -468,7 +645,10 @@
     <div class="hud-cat">
       <button class="hud-cat-head" onclick="toggleHudCat('hudTp')"><span>📍 Rotas & TP Chain</span><span>▾</span></button>
       <div class="hud-cat-body" id="hudTp">
-        <div class="hud-row"><span id="hudRouteName">Circuito Flax</span><span class="badge ok" id="hudRouteRate">28g/h</span></div>
+        <div class="hud-row">
+          <span id="hudRouteName">Circuito Flax + Recursos</span>
+          <span class="badge ok" id="hudRouteRate">28g/h</span>
+        </div>
         <div class="hud-mini-btns">
           <button class="wp" onclick="copyAllWaypoints()">Copiar TPs</button>
           <button class="secondary" onclick="jumpToTab('rotas')">Abrir Rota</button>
@@ -479,11 +659,15 @@
     <div class="hud-cat">
       <button class="hud-cat-head" onclick="toggleHudCat('hudMarket')"><span>💹 Mercado & Upgrades</span><span>▾</span></button>
       <div class="hud-cat-body" id="hudMarket">
-        <div class="hud-row"><span>Melhor upgrade:</span><strong id="hudBestUpgrade" style="color:var(--emerald);">—</strong></div>
+        <div class="hud-row">
+          <span>Melhor upgrade:</span>
+          <strong id="hudBestUpgrade" style="color:var(--emerald); text-align:right; font-size:0.78rem;">—</strong>
+        </div>
         <div class="hud-mini-btns">
           <button class="secondary" onclick="refreshMarket()">Sync TP</button>
           <button class="secondary" onclick="jumpToTab('mercado')">Mercado</button>
           <button class="secondary" onclick="jumpToTab('upgrades')">Upgrades</button>
+          <button class="secondary" onclick="jumpToTab('moedas')">Moedas</button>
         </div>
       </div>
     </div>
@@ -491,7 +675,10 @@
     <div class="hud-cat">
       <button class="hud-cat-head" onclick="toggleHudCat('hudAlarms')"><span>⏰ Alarmes & Saúde</span><span>▾</span></button>
       <div class="hud-cat-body" id="hudAlarms">
-        <div class="hud-row"><span>Água (2h):</span><span class="badge" id="hudWaterState">Ativo</span></div>
+        <div class="hud-row">
+          <span>Água (2h):</span>
+          <span class="badge ok" id="hudWaterState">Ativo</span>
+        </div>
         <div class="hud-mini-btns">
           <button class="secondary" onclick="triggerWaterReminder(true)">💧 Água</button>
           <button class="secondary" onclick="triggerAlarm({ id:'hud_test', label:'Tequatl the Sunless', wp:'[&BNABAAA=]', time:'AGORA' })">🔔 Testar TP</button>
@@ -499,18 +686,269 @@
         </div>
       </div>
     </div>
+
+    <div class="hud-cat">
+      <button class="hud-cat-head" onclick="toggleHudCat('hudDailies')"><span>✅ Diárias do Jogo</span><span>▾</span></button>
+      <div class="hud-cat-body" id="hudDailies">
+        <div class="hud-row">
+          <span>Wizard's Vault:</span>
+          <span class="badge ok" id="hudWvBadge">0 / 0</span>
+        </div>
+        <div id="hudWvList" style="display:flex; flex-direction:column; gap:5px; font-size:0.76rem; color:var(--muted);"></div>
+        <div class="hud-row" style="border-top:1px dashed var(--border); padding-top:6px;">
+          <span>Crafts diários:</span>
+          <strong id="hudCraftsCount" style="color:var(--gold); font-size:0.78rem;">0 / 4</strong>
+        </div>
+        <div class="hud-mini-btns">
+          <button class="secondary" onclick="jumpToTab('rotina')">Abrir Rotina</button>
+        </div>
+      </div>
+    </div>
   </aside>
+
+  <!-- Modal Atualizar Versão -->
+  <div class="modal-backdrop" id="updateModal">
+    <div class="modal">
+      <h3>Atualizar GW2 Tracker & Assistente</h3>
+      <p>Versão atual: <strong>v3.8</strong>. Nesta prévia, você pode recarregar o painel ou simular o fluxo de atualização.</p>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+        <button class="secondary" onclick="location.reload()">1. Recarregar Prévia</button>
+        <button class="secondary" onclick="closeUpdateModal(); showToast('Tudo pronto na v3.8!')">2. Confirmar Versão Atual</button>
+      </div>
+      <div style="text-align:right;">
+        <button onclick="closeUpdateModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast">Copiado!</div>
 
   <script>
-    const APP_VERSION = 'v3.8';
+    const state = {
+      goldCopper: 0,
+      vm: 0,
+      crafts: [],
+      mapChests: [],
+      worldBosses: [],
+      wvObjectives: [],
+      characters: [],
+      activeCharacter: null,
+      marketBaseline: {},
+      marketPrices: {},
+      activeSells: [],
+      historySells: [],
+      inventoryCounts: {},
+      currenciesCatalog: [],
+      walletMap: {},
+      walletLastSync: 'Modo Demo',
+      itemNames: {
+        19721: 'Glob of Ectoplasm',
+        96347: 'Ambergris',
+        74090: 'Flax Blossom',
+        19725: 'Ancient Wood Log',
+        19722: 'Elder Wood Log',
+        19976: 'Mystic Coin'
+      },
+      hasActiveRoute: false,
+      unreadNotif: null,
+      unreadCount: 0,
+      rotinaAlertDismissed: false,
+      showAllChars: false
+    };
+
+    const farmSession = {
+      active: false,
+      paused: false,
+      elapsedSec: 0,
+      collected: {},
+      lastSummary: null
+    };
+    let farmTimerInterval = null;
+
+    const userPrefs = {
+      waterEnabled: true,
+      marketAlerts: true,
+      craftAlerts: true,
+      soundEnabled: true
+    };
+    let alarms = [
+      { id: 'alm_teq', label: 'Tequatl the Sunless', wp: '[&BNABAAA=]', time: '21:00' }
+    ];
+    let activeAlarmPayload = null;
+    let audioCtx = null;
+    let alarmBeepTimer = null;
+    const goalConfig = { gold: 500, period: 'week' };
+
+    const ROUTES = {
+      flax_chain: {
+        label: 'Circuito Flax + Recursos (Solo)',
+        profitPerHour: '28g/h',
+        steps: [
+          {
+            order: 1,
+            zone: "Draconis Mons (Heathen's Hold)",
+            estGold: '3.5g',
+            wp: '[&BM0JAAA=]',
+            focus: 'Nodos de Flax logo abaixo do waypoint.',
+            routeNote: 'Use montaria e ferramentas de Volatile Magic.',
+            drops: [{ id: 74090, note: 'Coleta principal' }, { id: 19721, note: 'Drop bônus de eventos' }],
+            nextZone: 'Verdant Brink (Jaka Itzel)',
+            nextWp: '[&BAgIAAA=]'
+          },
+          {
+            order: 2,
+            zone: 'Verdant Brink (Jaka Itzel)',
+            estGold: '2.8g',
+            wp: '[&BAgIAAA=]',
+            focus: 'Desça pela árvore de Itzel até a plataforma dos nodos.',
+            routeNote: 'Rápido de limpar e próximo à Matriarch.',
+            drops: [{ id: 74090, note: 'Coleta principal' }],
+            nextZone: 'Tangled Depths (Order of Whispers)',
+            nextWp: '[&BPUHAAA=]'
+          }
+        ]
+      },
+      wood_chain: {
+        label: 'Circuito Madeira Elder/Ancient (Solo)',
+        profitPerHour: '24g/h',
+        steps: [
+          {
+            order: 1,
+            zone: "Malchor's Leap (Pagga's Waypoint)",
+            estGold: '4.2g',
+            wp: '[&BKYCAAA=]',
+            focus: 'Árvores de Elder Wood ao redor das ruínas.',
+            routeNote: 'Ideal para fazer com ferramentas de Volatile Magic.',
+            drops: [{ id: 19722, note: 'Coleta principal' }, { id: 19725, note: 'Nodos raros' }],
+            nextZone: 'Cursed Shore',
+            nextWp: '[&BBkDAAA=]'
+          }
+        ]
+      },
+      fishing_chain: {
+        label: 'Circuito Pesca Lucrativa (Ambergris)',
+        profitPerHour: '32g/h',
+        steps: [
+          {
+            order: 1,
+            zone: 'Seitung Province (Daigo Ward)',
+            estGold: '8.5g',
+            wp: '[&BG8MAAA=]',
+            focus: 'Pesca costeira com isca Sardine ou Shrimpling.',
+            routeNote: 'Dê fillet nos peixes lendários/míticos para extrair Ambergris.',
+            drops: [{ id: 96347, note: 'Fillet de peixes lendários' }],
+            nextZone: 'New Kaineng City',
+            nextWp: '[&BBkNAAA=]'
+          }
+        ]
+      },
+      meta_chain: {
+        label: 'Trem de Metas (Octovine → Chak → Matriarch → Dragonfall)',
+        profitPerHour: '38g/h',
+        steps: [
+          {
+            order: 1,
+            zone: 'Auric Basin (Octovine)',
+            estGold: '9.0g',
+            wp: '[&BAIIAAA=]',
+            focus: 'Octovine + baús no subsolo.',
+            routeNote: 'Abra o LFG 15 min antes para pegar squad cheio.',
+            drops: [{ id: 19721, note: 'Salvage de raros' }, { id: 19976, note: 'Bônus raro' }],
+            nextZone: 'Tangled Depths (Chak Gerent)',
+            nextWp: '[&BPUHAAA=]'
+          }
+        ]
+      }
+    };
+
+    const DEMO_CURRENCIES = [
+      { id: 1, name: 'Coin', description: 'Moeda principal do jogo (Ouro, Prata, Cobre).' },
+      { id: 2, name: 'Karma', description: 'Usado em vendedores de coração e templos.' },
+      { id: 3, name: 'Laurel', description: 'Trocado por materiais T6 e itens de conta.' },
+      { id: 4, name: 'Gems', description: 'Moeda da loja de gemas.' },
+      { id: 45, name: 'Volatile Magic', description: 'Converta em Trophy Shipments (LWS4).' },
+      { id: 63, name: 'Astral Acclaim', description: "Moeda do Wizard's Vault." }
+    ];
+
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatGold(copper) {
+      const neg = copper < 0;
+      const abs = Math.abs(Math.round(copper || 0));
+      const g = Math.floor(abs / 10000);
+      const s = Math.floor((abs % 10000) / 100);
+      const c = abs % 100;
+      return `${neg ? '-' : ''}${g}g ${String(s).padStart(2, '0')}s ${String(c).padStart(2, '0')}c`;
+    }
+
+    function getItemPrice(id) {
+      const p = state.marketPrices[id];
+      if (p) return p;
+      const def = MARKET_ITEMS.find(i => i.id === id);
+      return { buys: def?.fallbackBuy || 0, sells: def?.fallbackSell || 0 };
+    }
+
+    function getGoalPeriodLabel(period) {
+      return period === 'day' ? 'dia' : period === 'month' ? 'mês' : 'semana';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg || 'Copiado!');
+      } catch (e) {
+        showToast('Erro ao copiar.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyWp(wp, label) {
+      copyText(wp, `${label || 'TP'} copiado: ${wp}`);
+    }
+
+    function renderActiveCharacter() {
+      const bar = document.getElementById('activeCharBar');
+      const txt = document.getElementById('activeCharText');
+      const meta = document.getElementById('activeCharMeta');
+      if (!bar || !state.activeCharacter) return;
+      bar.style.display = 'flex';
+      if (txt) txt.innerHTML = `🎭 Personagem atual (último login): <strong>${state.activeCharacter.name}</strong>`;
+      if (meta) meta.textContent = `${state.activeCharacter.profession} • Nv. ${state.activeCharacter.level}`;
+    }
+
+    function openUpdateModal() {
+      document.getElementById('updateModal')?.classList.add('show');
+    }
+
+    function closeUpdateModal() {
+      document.getElementById('updateModal')?.classList.remove('show');
+    }
+
     const MARKET_ITEMS = [
       { id: 19721, name: 'Glob of Ectoplasm', farm: 'Metas / Salvage', fallbackSell: 3400, fallbackBuy: 2950 },
+      { id: 96347, name: 'Ambergris', farm: 'Pesca Lucrativa', fallbackSell: 4200, fallbackBuy: 3600 },
+      { id: 74090, name: 'Flax Blossom', farm: 'Fazendas de Flax', fallbackSell: 145, fallbackBuy: 105 },
       { id: 19725, name: 'Ancient Wood Log', farm: 'Circuitos de Madeira', fallbackSell: 320, fallbackBuy: 240 },
       { id: 19722, name: 'Elder Wood Log', farm: 'Circuitos de Madeira', fallbackSell: 110, fallbackBuy: 75 },
-      { id: 74090, name: 'Flax Blossom', farm: 'Fazendas de Flax', fallbackSell: 145, fallbackBuy: 105 },
-      { id: 96347, name: 'Ambergris', farm: 'Pesca Lucrativa', fallbackSell: 4200, fallbackBuy: 3600 },
       { id: 19976, name: 'Mystic Coin', farm: "Wizard's Vault / Metas", fallbackSell: 26500, fallbackBuy: 23800 },
       { id: 24295, name: 'Vial of Powerful Blood (T6)', farm: 'Trophy Shipments / Forge', fallbackSell: 4300, fallbackBuy: 3800 },
       { id: 24294, name: 'Vial of Potent Blood (T5)', farm: 'Salvage / Metas', fallbackSell: 110, fallbackBuy: 82 },
@@ -522,751 +960,946 @@
       { id: 24276, name: 'Pile of Incandescent Dust (T5)', farm: 'Salvage / Forge', fallbackSell: 65, fallbackBuy: 48 }
     ];
 
-    // Conversões base (inspirado em Material Upgrades / Mystic Forge)
     const UPGRADE_RECIPES = [
+      { id: 'blood_t5_t6', name: 'Blood T5 → T6 (Mystic Forge)', outputId: 24295, outputQty: 7, inputs: [{ id: 24294, qty: 50, name: 'Potent Blood (T5)' }, { id: 24295, qty: 1, name: 'Powerful Blood (T6)' }, { id: 24277, qty: 5, name: 'Crystalline Dust' }] },
+      { id: 'bone_t5_t6', name: 'Bone T5 → T6 (Mystic Forge)', outputId: 24358, outputQty: 7, inputs: [{ id: 24341, qty: 50, name: 'Large Bone (T5)' }, { id: 24358, qty: 1, name: 'Ancient Bone (T6)' }, { id: 24277, qty: 5, name: 'Crystalline Dust' }] },
+      { id: 'fang_t5_t6', name: 'Fang T5 → T6 (Mystic Forge)', outputId: 24357, outputQty: 7, inputs: [{ id: 24356, qty: 50, name: 'Large Fang (T5)' }, { id: 24357, qty: 1, name: 'Vicious Fang (T6)' }, { id: 24277, qty: 5, name: 'Crystalline Dust' }] },
+      { id: 'dust_t5_t6', name: 'Dust T5 → T6 (Refino Mystic Forge)', outputId: 24277, outputQty: 18, inputs: [{ id: 24276, qty: 250, name: 'Incandescent Dust (T5)' }, { id: 24277, qty: 1, name: 'Crystalline Dust (T6)' }, { id: 19721, qty: 1, name: 'Glob of Ectoplasm' }] }
+    ];
+
+    const DAILY_CRAFTS_INFO = [
       {
-        id: 'blood_t5_t6',
-        name: 'Blood T5 → T6 (Mystic Forge)',
-        outputId: 24295,
-        outputQty: 7, // média estatística aproximada
+        id: 'lump_of_mithrillium',
+        name: 'Lump of Mithrillium',
+        result: 'Deldrimor Steel Ingot',
+        crafters: 'Armorsmith, Weaponsmith, Huntsman, Artificer (450)',
         inputs: [
-          { id: 24294, qty: 50, name: 'Potent Blood (T5)' },
-          { id: 24295, qty: 1, name: 'Powerful Blood (T6)' },
-          { id: 24277, qty: 5, name: 'Crystalline Dust' }
+          { id: 19684, name: 'Mithril Ingot', qty: 50 },
+          { id: 19721, name: 'Glob of Ectoplasm', qty: 1 },
+          { id: 46747, name: 'Thermocatalytic Reagent', qty: 10 }
         ]
       },
       {
-        id: 'bone_t5_t6',
-        name: 'Bone T5 → T6 (Mystic Forge)',
-        outputId: 24358,
-        outputQty: 7,
+        id: 'glob_of_elder_spirit_residue',
+        name: 'Glob of Elder Spirit Residue',
+        result: 'Spiritwood Plank',
+        crafters: 'Huntsman, Artificer, Weaponsmith (450)',
         inputs: [
-          { id: 24341, qty: 50, name: 'Large Bone (T5)' },
-          { id: 24358, qty: 1, name: 'Ancient Bone (T6)' },
-          { id: 24277, qty: 5, name: 'Crystalline Dust' }
+          { id: 19712, name: 'Elder Wood Plank', qty: 50 },
+          { id: 19721, name: 'Glob of Ectoplasm', qty: 1 },
+          { id: 46747, name: 'Thermocatalytic Reagent', qty: 10 }
         ]
       },
       {
-        id: 'fang_t5_t6',
-        name: 'Fang T5 → T6 (Mystic Forge)',
-        outputId: 24357,
-        outputQty: 7,
+        id: 'spool_of_thick_elonian_cord',
+        name: 'Spool of Thick Elonian Cord',
+        result: 'Elonian Leather Square',
+        crafters: 'Leatherworker, Tailor, Armorsmith (450)',
         inputs: [
-          { id: 24356, qty: 50, name: 'Large Fang (T5)' },
-          { id: 24357, qty: 1, name: 'Vicious Fang (T6)' },
-          { id: 24277, qty: 5, name: 'Crystalline Dust' }
+          { id: 19735, name: 'Cured Thick Leather Square', qty: 50 },
+          { id: 19721, name: 'Glob of Ectoplasm', qty: 1 },
+          { id: 46747, name: 'Thermocatalytic Reagent', qty: 10 }
         ]
       },
       {
-        id: 'dust_t5_t6',
-        name: 'Dust T5 → T6 (Refino Mystic Forge)',
-        outputId: 24277,
-        outputQty: 18,
+        id: 'spool_of_silk_weaving_thread',
+        name: 'Spool of Silk Weaving Thread',
+        result: 'Bolt of Damask',
+        crafters: 'Tailor, Leatherworker, Armorsmith (450)',
         inputs: [
-          { id: 24276, qty: 250, name: 'Incandescent Dust (T5)' },
-          { id: 24277, qty: 1, name: 'Crystalline Dust (T6)' },
-          { id: 19721, qty: 1, name: 'Glob of Ectoplasm' }
+          { id: 19747, name: 'Bolt of Silk', qty: 100 },
+          { id: 19721, name: 'Glob of Ectoplasm', qty: 1 },
+          { id: 46747, name: 'Thermocatalytic Reagent', qty: 10 }
         ]
       }
     ];
 
-    const ROUTES = {
-      flax_chain: {
-        label: 'Circuito Flax + Recursos (Solo)',
-        profitPerHour: '28g/h',
-        steps: [
-          { order: 1, zone: 'Draconis Mons', focus: 'Flax + Fire Orchid + Baús', wp: '[&BM0JAAA=]', blishNote: 'Siga o círculo norte-leste do marcador de colheita.', estGold: '9g', nextZone: 'Verdant Brink (Jaka Itzel)', nextWp: '[&BAgIAAA=]' },
-          { order: 2, zone: 'Verdant Brink (Jaka Itzel)', focus: 'Flax denso + Airship Cargo', wp: '[&BAgIAAA=]', blishNote: 'Suba pelo gancho/glider até o platô de Flax.', estGold: '10g', nextZone: 'Tangled Depths (OoW)', nextWp: '[&BPUHAAA=]' },
-          { order: 3, zone: 'Tangled Depths (OoW)', focus: 'Flax + Chak Nodes', wp: '[&BPUHAAA=]', blishNote: 'Rotacione ao redor do waypoint e encerre no TP final.', estGold: '9g', nextZone: "Malchor's Leap (Madeira)", nextWp: '[&BKYCAAA=]' }
-        ]
-      },
-      wood_chain: {
-        label: 'Circuito Madeira Elder/Ancient (Solo)',
-        profitPerHour: '24g/h',
-        steps: [
-          { order: 1, zone: "Malchor's Leap", focus: 'Ancient Wood + Orichalcum', wp: '[&BKYCAAA=]', blishNote: 'Rota circular sul-leste com foco em nós maduros.', estGold: '11g', nextZone: 'Cursed Shore', nextWp: '[&BB4CAAA=]' },
-          { order: 2, zone: 'Cursed Shore', focus: 'Ancient Wood + Eventos de defesa', wp: '[&BB4CAAA=]', blishNote: 'Colete nós entre eventos e use o TP de saída.', estGold: '13g', nextZone: 'Seitung Province (Pesca)', nextWp: '[&BG8MAAA=]' }
-        ]
-      },
-      fishing_chain: {
-        label: 'Circuito Pesca Lucrativa (Ambergris)',
-        profitPerHour: '31g/h',
-        steps: [
-          { order: 1, zone: 'Seitung Province', focus: 'Cardumes costeiros + Baús de pesca', wp: '[&BG8MAAA=]', blishNote: 'Mantenha 99 stacks de Fishing Party antes de trocar de mapa.', estGold: '15g', nextZone: 'New Kaineng City', nextWp: '[&BBkNAAA=]' },
-          { order: 2, zone: 'New Kaineng City', focus: 'Canais + Ambergris', wp: '[&BBkNAAA=]', blishNote: 'Feche o ciclo nos canais internos e siga para o próximo TP.', estGold: '16g', nextZone: 'Auric Basin (Octovine)', nextWp: '[&BAIIAAA=]' }
-        ]
-      },
-      meta_chain: {
-        label: 'Trem de Metas (Octovine → Chak → Matriarch → Dragonfall)',
-        profitPerHour: '38g/h',
-        steps: [
-          { order: 1, zone: 'Auric Basin (Octovine)', focus: 'Meta + Grand Exalted Chests', wp: '[&BAIIAAA=]', blishNote: 'Entre no LFG 10 min antes; abra todos os baús ao final.', estGold: '11g', nextZone: 'Tangled Depths (Chak Gerent)', nextWp: '[&BPUHAAA=]' },
-          { order: 2, zone: 'Tangled Depths (Chak Gerent)', focus: 'Meta diária + Ectoplasm/Materiais', wp: '[&BPUHAAA=]', blishNote: 'Agrupe nas lanes e use o TP para Verdant Brink.', estGold: '10g', nextZone: 'Verdant Brink (Matriarch)', nextWp: '[&BAgIAAA=]' },
-          { order: 3, zone: 'Verdant Brink (Matriarch)', focus: 'Meta rápida + Baús', wp: '[&BAgIAAA=]', blishNote: 'Finalize o boss e puxe o TP para Dragonfall.', estGold: '6g', nextZone: 'Dragonfall (Volatile Magic)', nextWp: '[&BN4LAAA=]' },
-          { order: 4, zone: 'Dragonfall', focus: 'Farm contínuo de Volatile Magic', wp: '[&BN4LAAA=]', blishNote: 'Converta VM em Trophy Shipments para liquidar no TP.', estGold: '11g', nextZone: 'Draconis Mons (Flax)', nextWp: '[&BM0JAAA=]' }
-        ]
-      }
+    const DEMO_WALLET_BALANCES = {
+      1: 3420000, 2: 1485200, 3: 48, 4: 420, 23: 185, 63: 640,
+      45: 18400, 32: 4320, 52: 2300, 68: 1950, 61: 3120, 62: 34,
+      18: 22, 29: 16, 7: 840, 24: 19, 59: 460, 26: 120, 15: 3890,
+      30: 0, 5: 250, 19: 145, 22: 680, 25: 0, 34: 510, 50: 0
     };
 
-    const state = {
-      goldCopper: 0, vm: 0, ice: 0,
-      crafts: [], wvObjectives: [], mapChests: [], worldBosses: [], characters: [],
-      marketPrices: {},
-      marketBaseline: {},
-      activeSells: [],
-      historySells: [],
-      itemNames: {},
-      inventoryCounts: {},
-      bankLoaded: false
-    };
-    MARKET_ITEMS.forEach(i => state.itemNames[i.id] = i.name);
-
-    function getTodayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    function getCurrencyCategory(c) {
+      const id = Number(c.id);
+      const txt = ((c.name || '') + ' ' + (c.description || '')).toLowerCase();
+      if ([1, 2, 3, 4, 18, 23, 63].includes(id)) return 'general';
+      if ([7, 15, 24, 26, 28, 30, 59, 69].includes(id) || /fractal|wvw|pvp|raid|strike|dungeon|tear|seal|token|relic|skirmish|badge|prophet|magnetite|gaeting/.test(txt)) return 'instance';
+      if ([19, 20, 22, 25, 27, 29, 32, 33, 34, 45, 52, 53, 54, 55, 58, 61, 62, 68].includes(id) || /magic|shard|favor|note|aurillium|airship|ley line|contract|imperial|ancient coin|provisioner|bandit|geode/.test(txt)) return 'expansion';
+      return 'seasonal';
     }
 
-    function loadDailyBaseline() {
-      try {
-        const raw = localStorage.getItem('gw2_market_baseline');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.date === getTodayKey() && parsed.items) {
-            state.marketBaseline = parsed.items;
-            return;
-          }
+    function getCategoryLabel(cat) {
+      return cat === 'general' ? 'Gerais' : cat === 'expansion' ? 'Expansões & Mapas' : cat === 'instance' ? 'Instâncias / PvP / WvW' : 'Sazonais / Outras';
+    }
+
+    function renderWallet() {
+      const tbody = document.getElementById('walletTableBody');
+      if (!tbody) return;
+      const search = (document.getElementById('walletSearchInput')?.value || '').toLowerCase().trim();
+      const catFilter = document.getElementById('walletCategoryFilter')?.value || 'all';
+      const onlyOwned = !!document.getElementById('walletOnlyOwned')?.checked;
+
+      const catalog = state.currenciesCatalog || [];
+      const ownedCount = catalog.filter(c => (state.walletMap[c.id] || 0) > 0).length;
+      const elTotal = document.getElementById('walletTotalCatalog');
+      const elOwned = document.getElementById('walletOwnedCount');
+      const elSync = document.getElementById('walletLastSync');
+      if (elTotal) elTotal.textContent = String(catalog.length);
+      if (elOwned) elOwned.textContent = String(ownedCount);
+      if (elSync) elSync.textContent = state.walletLastSync || 'Modo Demo';
+
+      const rows = catalog.filter(c => {
+        const val = state.walletMap[c.id] || 0;
+        if (onlyOwned && val <= 0) return false;
+        if (catFilter !== 'all' && getCurrencyCategory(c) !== catFilter) return false;
+        if (search) {
+          const hay = ((c.name || '') + ' ' + (c.description || '')).toLowerCase();
+          if (!hay.includes(search)) return false;
         }
-      } catch (e) {}
-      state.marketBaseline = {};
-    }
-
-    function saveDailyBaseline() {
-      try {
-        localStorage.setItem('gw2_market_baseline', JSON.stringify({
-          date: getTodayKey(),
-          items: state.marketBaseline
-        }));
-      } catch (e) {}
-    }
-
-    function resetDailyBaseline() {
-      state.marketBaseline = {};
-      localStorage.removeItem('gw2_market_baseline');
-      MARKET_ITEMS.forEach(item => {
-        const p = state.marketPrices[item.id];
-        if (p) {
-          state.marketBaseline[item.id] = { sell: p.sells, buy: p.buys, sellQty: p.sellQty || 0 };
-        }
+        return true;
       });
-      saveDailyBaseline();
-      renderMarket();
-      showToast('Base de valorização do dia zerada!');
-    }
-    let autoTimer = null;
-    let marketAutoTimer = null;
-    const MARKET_SYNC_MS = 180000;
 
-    function openUpdateModal() {
-      document.getElementById('modalCurrentVersion').textContent = APP_VERSION;
-      const savedUrl = localStorage.getItem('gw2_update_url') || '';
-      document.getElementById('updateUrlInput').value = savedUrl;
-      document.getElementById('updateModal').classList.add('show');
-    }
+      const craftsListEl = document.getElementById('dailyCraftsDetailList');
+      if (craftsListEl) {
+        craftsListEl.innerHTML = DAILY_CRAFTS_INFO.map(c => {
+          const done = (state.crafts || []).includes(c.id);
+          const allReady = c.inputs.every(inp => (state.inventoryCounts[inp.id] || 0) >= inp.qty);
+          const inputsHtml = c.inputs.map(inp => {
+            const have = state.inventoryCounts[inp.id] || 0;
+            const ok = have >= inp.qty;
+            return `<span style="font-size:0.74rem; color:${ok ? 'var(--emerald)' : 'var(--red)'}; background:var(--bg); border:1px solid ${ok ? 'rgba(52,211,153,0.35)' : 'rgba(248,113,113,0.35)'}; padding:2px 6px; border-radius:6px;">${ok ? '✓' : '✗'} ${have}/${inp.qty} ${inp.name}</span>`;
+          }).join(' ');
 
-    function closeUpdateModal() {
-      document.getElementById('updateModal').classList.remove('show');
-    }
-
-    function hardReloadApp() {
-      marketAutoTimer = setInterval(() => refreshMarket(true), MARKET_SYNC_MS);
-    refreshMarket(true);
-      if (localStorage.getItem('gw2_api_key')) connectApi();
-      showToast('Dados e interface atualizados!');
-      setTimeout(() => location.reload(), 400);
-    }
-
-    function importNewHtml(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const html = e.target.result;
-        document.open();
-        document.write(html);
-        document.close();
-      };
-      reader.readAsText(file, 'utf-8');
-    }
-
-    async function checkRemoteUpdate() {
-      const url = document.getElementById('updateUrlInput').value.trim();
-      const status = document.getElementById('updateCheckStatus');
-      if (!url) {
-        status.textContent = 'Informe uma URL JSON (ex.: {"version":"v3.8"}) ou use a opção 2 (.html).';
-        return;
+          return `<div style="background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+              <div>
+                <strong style="font-size:0.86rem; color:var(--text);">${c.name}</strong>
+                <span style="font-size:0.74rem; color:var(--gold); margin-left:4px;">→ ${c.result}</span>
+              </div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <span class="badge ${allReady ? 'ok' : 'warn'}">${allReady ? 'Armazém OK' : 'Faltam itens'}</span>
+                <span class="badge ${done ? 'ok' : ''}">${done ? 'Feito' : 'Pendente'}</span>
+              </div>
+            </div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;">
+              <strong style="color:var(--blue);">Crafters:</strong> ${c.crafters}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              ${inputsHtml}
+            </div>
+          </div>`;
+        }).join('');
       }
-      localStorage.setItem('gw2_update_url', url);
-      status.textContent = 'Verificando...';
+
+      tbody.innerHTML = rows.map(c => {
+        const val = state.walletMap[c.id] || 0;
+        const cat = getCurrencyCategory(c);
+        const formatted = c.id === 1 ? formatGold(val) : val.toLocaleString('pt-BR');
+        const initial = (c.name || '?').slice(0, 1).toUpperCase();
+        const iconHtml = c.icon
+          ? `<img src="${c.icon}" alt="${c.name}" style="width:26px; height:26px; border-radius:6px; object-fit:cover; background:var(--card-2); flex-shrink:0;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><span style="display:none; width:26px; height:26px; border-radius:6px; background:var(--card-2); border:1px solid var(--border); color:var(--gold); font-weight:700; font-size:0.75rem; align-items:center; justify-content:center; flex-shrink:0;">${initial}</span>`
+          : `<span style="display:inline-flex; width:26px; height:26px; border-radius:6px; background:var(--card-2); border:1px solid var(--border); color:var(--gold); font-weight:700; font-size:0.75rem; align-items:center; justify-content:center; flex-shrink:0;">${initial}</span>`;
+
+        return `<tr>
+          <td>
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${iconHtml}
+              <div>
+                <strong>${c.name}</strong>
+                <div style="font-size:0.74rem; color:var(--muted); max-width:460px;">${c.description || '—'}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge">${getCategoryLabel(cat)}</span></td>
+          <td style="color:var(--muted); font-size:0.8rem;">#${c.id}</td>
+          <td style="font-weight:700; color:${val > 0 ? (c.id === 1 ? 'var(--gold)' : 'var(--emerald)') : 'var(--muted)'}; white-space:nowrap;">${formatted}</td>
+        </tr>`;
+      }).join('');
+    }
+    async function refreshCurrencies(silent = false) {
+      const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       try {
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+        const res = await fetch('https://api.guildwars2.com/v2/currencies?ids=all');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (data.version && data.version !== APP_VERSION) {
-          status.textContent = `Nova versão encontrada: ${data.version}!`;
-          document.getElementById('updateBannerText').textContent = `Nova melhoria disponível (${data.version})!`;
-          document.getElementById('updateBanner').classList.add('show');
-        } else {
-          status.textContent = `Você já está na versão mais recente (${APP_VERSION}).`;
+        if (Array.isArray(data) && data.length) {
+          state.currenciesCatalog = data;
+          const coin = data.find(c => c.id === 1);
+          const vm = data.find(c => c.id === 45);
+          if (coin?.icon) { const el = document.getElementById('kpiGoldIcon'); if (el) { el.src = coin.icon; el.style.display = 'inline-block'; } }
+          if (vm?.icon) { const el = document.getElementById('kpiVmIcon'); if (el) { el.src = vm.icon; el.style.display = 'inline-block'; } }
         }
+
+        const key = (document.getElementById('apiKeyInput')?.value || '').trim();
+        if (key) {
+          const wRes = await fetch(`https://api.guildwars2.com/v2/account/wallet?access_token=${encodeURIComponent(key)}`);
+          if (wRes.ok) {
+            const wData = await wRes.json();
+            const map = {};
+            wData.forEach(w => { if (w && w.id) map[w.id] = w.value || 0; });
+            state.walletMap = map;
+            if (typeof map[1] === 'number') state.goldCopper = map[1];
+            if (typeof map[45] === 'number') state.vm = map[45];
+            state.walletLastSync = `API • ${timeStr}`;
+            render();
+          } else {
+            state.walletLastSync = `Catálogo • ${timeStr}`;
+          }
+        } else {
+          state.walletLastSync = `Catálogo • ${timeStr}`;
+        }
+        renderWallet();
+        if (!silent) showToast('Catálogo de moedas atualizado via API!');
       } catch (e) {
-        status.textContent = 'Não foi possível checar a URL (' + e.message + ').';
+        if (!state.currenciesCatalog.length) state.currenciesCatalog = DEMO_CURRENCIES;
+        state.walletLastSync = `Offline/Demo (${timeStr})`;
+        renderWallet();
+        if (!silent) showToast('API indisponível — exibindo catálogo Demo.');
       }
     }
 
-    function showTab(id, btn) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
-      updatePrompt();
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      setTimeout(() => t.style.display = 'none', 1800);
-    }
-
-    function copyWp(wp, label) {
-      navigator.clipboard.writeText(wp);
-      showToast((label ? label + ': ' : 'TP copiado: ') + wp);
-    }
-
-    function formatGold(copper) {
-      const neg = copper < 0 ? '-' : '';
-      const v = Math.abs(Math.round(copper));
-      const g = Math.floor(v / 10000);
-      const s = Math.floor((v % 10000) / 100);
-      const c = v % 100;
-      return `${neg}${g}g ${String(s).padStart(2,'0')}s ${String(c).padStart(2,'0')}c`;
-    }
-
-
-    function getItemPrice(id) {
-      const p = state.marketPrices[id];
-      if (p) return p;
-      const meta = MARKET_ITEMS.find(m => m.id === id);
-      return meta ? { buys: meta.fallbackBuy, sells: meta.fallbackSell, sellQty: 0 } : { buys: 0, sells: 0, sellQty: 0 };
+    function renderMarket() {
+      // Prévia segura caso o painel de mercado ainda não esteja presente no DOM
+      const panel = document.getElementById('mercado');
+      if (!panel) return;
+      const tbody = document.getElementById('marketTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = MARKET_ITEMS.map(it => {
+        const p = getItemPrice(it.id);
+        return `<tr>
+          <td><strong>${it.name}</strong><div style="font-size:0.74rem; color:var(--muted);">${it.farm}</div></td>
+          <td>${formatGold(p.buys)}</td>
+          <td style="color:var(--gold); font-weight:700;">${formatGold(p.sells)}</td>
+          <td style="color:var(--emerald);">${formatGold(Math.round((p.sells || 0) * 0.85))}</td>
+        </tr>`;
+      }).join('');
     }
 
     function renderUpgrades() {
       const tbody = document.getElementById('upgradesTableBody');
       if (!tbody) return;
       let bestName = '—';
-      let bestProfit = -99999999;
+      let bestProfit = -Infinity;
       let readyCount = 0;
+      let alertCount = 0;
 
-      tbody.innerHTML = UPGRADE_RECIPES.map(rec => {
-        let totalCost = 0;
-        let allHave = true;
-        const inputText = rec.inputs.map(inp => {
-          const p = getItemPrice(inp.id);
-          totalCost += p.buys * inp.qty;
-          const owned = state.inventoryCounts[inp.id] || 0;
-          if (owned < inp.qty) allHave = false;
-          return `${inp.qty}x ${inp.name}`;
-        }).join('<br>');
+      tbody.innerHTML = UPGRADE_RECIPES.map(r => {
+        const cost = r.inputs.reduce((sum, inp) => sum + (getItemPrice(inp.id).buys * inp.qty), 0);
+        const outPrice = getItemPrice(r.outputId).sells * r.outputQty;
+        const netSell = Math.round(outPrice * 0.85);
+        const profit = netSell - cost;
+        const roi = cost > 0 ? (profit / cost) * 100 : 0;
+        const ready = r.inputs.every(inp => (state.inventoryCounts[inp.id] || 0) >= inp.qty);
 
-        const ownedText = rec.inputs.map(inp => {
-          const owned = state.inventoryCounts[inp.id] || 0;
-          const cls = owned >= inp.qty ? 'var(--emerald)' : 'var(--red)';
-          return `<span style="color:${cls}; font-weight:600;">${owned}/${inp.qty}</span>`;
-        }).join('<br>');
-
-        if (allHave) readyCount++;
-
-        const outP = getItemPrice(rec.outputId);
-        const netRevenue = Math.round(outP.sells * rec.outputQty * 0.85);
-        const profit = netRevenue - totalCost;
+        if (ready) readyCount++;
+        if (roi >= 3) alertCount++;
         if (profit > bestProfit) {
           bestProfit = profit;
-          bestName = rec.name;
+          bestName = r.name.replace(' (Mystic Forge)', '').replace(' (Refino Mystic Forge)', '');
         }
 
-        const verdict = profit > 0
-          ? `<span class="badge ok">${formatGold(profit)} (VALE!)</span>`
-          : `<span class="badge err">${formatGold(profit)} (Não compensa)</span>`;
+        const inputsHtml = r.inputs.map(inp => `${inp.qty}x ${inp.name}`).join('<br/>');
+        const invHtml = r.inputs.map(inp => {
+          const have = state.inventoryCounts[inp.id] || 0;
+          const ok = have >= inp.qty;
+          return `<span style="color:${ok ? 'var(--emerald)' : 'var(--muted)'};">${have}/${inp.qty} ${inp.name.split(' (')[0]}</span>`;
+        }).join('<br/>');
 
         return `<tr>
-          <td><strong>${rec.name}</strong><div style="font-size:0.74rem; color:var(--muted);">Retorno médio: ${rec.outputQty}x</div></td>
-          <td style="font-size:0.82rem;">${inputText}</td>
-          <td style="font-size:0.82rem;">${ownedText}</td>
-          <td>${formatGold(totalCost)}</td>
-          <td>${formatGold(netRevenue)}</td>
-          <td>${verdict}</td>
+          <td><strong>${r.name}</strong><div style="font-size:0.74rem; color:var(--muted);">Gera ~${r.outputQty}x</div></td>
+          <td style="font-size:0.78rem;">${inputsHtml}</td>
+          <td style="font-size:0.78rem;">${invHtml}</td>
+          <td>${formatGold(cost)}</td>
+          <td>${formatGold(netSell)}</td>
+          <td>
+            <strong style="color:${profit >= 0 ? 'var(--emerald)' : 'var(--red)'};">${formatGold(profit)}</strong>
+            <div><span class="badge ${roi >= 3 ? 'ok' : ''}">${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%</span></div>
+          </td>
         </tr>`;
       }).join('');
 
-      document.getElementById('upgBestName').textContent = bestName;
-      document.getElementById('upgBestProfit').textContent = formatGold(bestProfit === -99999999 ? 0 : bestProfit);
-      document.getElementById('upgReadyCount').textContent = `${readyCount} / ${UPGRADE_RECIPES.length}`;
+      const elName = document.getElementById('upgBestName');
+      const elProfit = document.getElementById('upgBestProfit');
+      const elReady = document.getElementById('upgReadyCount');
+      const elAlerts = document.getElementById('upgAlertCount');
+      if (elName) elName.textContent = bestName;
+      if (elProfit) elProfit.textContent = bestProfit > -Infinity ? formatGold(bestProfit) : '0g 00s 00c';
+      if (elReady) elReady.textContent = `${readyCount} / ${UPGRADE_RECIPES.length}`;
+      if (elAlerts) elAlerts.textContent = String(alertCount);
     }
 
     function evaluateMarketAlerts() {
-      const alerts = [];
-      MARKET_ITEMS.forEach(item => {
-        const p = getItemPrice(item.id);
-        const base = state.marketBaseline[item.id];
-        if (base && base.sell > 0) {
-          const pct = ((p.sells - base.sell) / base.sell) * 100;
-          if (userPrefs.marketAlerts && pct >= 3.0) {
-            alerts.push(`📈 <strong>${item.name}</strong> valorizou <strong>+${pct.toFixed(1)}%</strong> hoje (${formatGold(p.sells)}) — ótimo momento para <strong>VENDER</strong>!`);
-          }
-        }
-      });
-
-      UPGRADE_RECIPES.forEach(rec => {
-        let totalCost = 0;
-        let allHave = true;
-        rec.inputs.forEach(inp => {
-          totalCost += getItemPrice(inp.id).buys * inp.qty;
-          if ((state.inventoryCounts[inp.id] || 0) < inp.qty) allHave = false;
-        });
-        const netRev = Math.round(getItemPrice(rec.outputId).sells * rec.outputQty * 0.85);
-        const profit = netRev - totalCost;
-        if (userPrefs.craftAlerts && profit > 0 && allHave) {
-          alerts.push(`🛠️ <strong>${rec.name}</strong> está dando <strong>+${formatGold(profit)}</strong> de lucro e você já tem os materiais no banco!`);
-        }
-      });
-
       const bar = document.getElementById('marketAlertsBar');
       const list = document.getElementById('marketAlertsList');
-      const countEl = document.getElementById('upgAlertCount');
-      if (countEl) countEl.textContent = String(alerts.length);
-      if (alerts.length > 0 && bar && list) {
-        list.innerHTML = alerts.slice(0, 5).map(a => `<div>${a}</div>`).join('');
+      if (!bar || !list) return;
+      const alerts = [];
+
+      if (userPrefs.marketAlerts) {
+        MARKET_ITEMS.slice(0, 6).forEach(it => {
+          const base = state.marketBaseline[it.id]?.sell || 0;
+          const cur = getItemPrice(it.id).sells || 0;
+          if (base > 0) {
+            const diffPct = ((cur - base) / base) * 100;
+            if (diffPct >= 3) {
+              alerts.push(`📈 <strong>${it.name}</strong> subiu <strong style="color:var(--emerald);">+${diffPct.toFixed(1)}%</strong> (${formatGold(cur)}).`);
+            }
+          }
+        });
+      }
+
+      if (userPrefs.craftAlerts) {
+        UPGRADE_RECIPES.forEach(r => {
+          const ready = r.inputs.every(inp => (state.inventoryCounts[inp.id] || 0) >= inp.qty);
+          if (ready) {
+            alerts.push(`⚒️ <strong>${r.name}</strong> pronto com materiais do seu banco/armazém.`);
+          }
+        });
+      }
+
+      if (alerts.length) {
+        list.innerHTML = alerts.map(a => `<div>${a}</div>`).join('');
         bar.style.display = 'block';
-      } else if (bar) {
+      } else {
         bar.style.display = 'none';
       }
     }
 
-    function refreshUpgrades() {
-      renderUpgrades();
-      evaluateMarketAlerts();
-      showToast('Upgrades e alertas recalculados!');
-    }
-
-    function renderMarket() {
-      const tbody = document.getElementById('marketTableBody');
-      let bestItem = null;
-      let bestPct = -99999;
-      let totalTurnover = 0;
-
-      tbody.innerHTML = MARKET_ITEMS.map(item => {
-        const p = state.marketPrices[item.id] || { buys: item.fallbackBuy, sells: item.fallbackSell, sellQty: 0 };
-        if (!state.marketBaseline[item.id]) {
-          state.marketBaseline[item.id] = { sell: p.sells, buy: p.buys, sellQty: p.sellQty || 0 };
-          saveDailyBaseline();
-        }
-        const base = state.marketBaseline[item.id];
-        const diffCopper = p.sells - base.sell;
-        const pct = base.sell > 0 ? ((diffCopper / base.sell) * 100) : 0;
-        if (pct > bestPct) {
-          bestPct = pct;
-          bestItem = item.name;
-        }
-
-        let deltaBadge = '<span class="badge">0,0% (estável)</span>';
-        if (diffCopper > 0) {
-          deltaBadge = `<span class="badge ok">+${pct.toFixed(1)}% (+${formatGold(diffCopper)})</span>`;
-        } else if (diffCopper < 0) {
-          deltaBadge = `<span class="badge err">${pct.toFixed(1)}% (${formatGold(diffCopper)})</span>`;
-        }
-
-        // Estimativa de vendas do dia: queda na quantidade listada em venda (ou fallback se 0)
-        let estSold = 0;
-        if ((base.sellQty || 0) > 0 && (p.sellQty || 0) >= 0) {
-          estSold = Math.max(0, base.sellQty - p.sellQty);
-        }
-        totalTurnover += estSold;
-        const soldLabel = estSold > 0 ? `${estSold.toLocaleString('pt-BR')} un.` : (p.sellQty ? `Oferta: ${p.sellQty.toLocaleString('pt-BR')}` : '—');
-        const net = Math.round(p.sells * 0.85);
-
-        return `<tr>
-          <td><strong>${item.name}</strong><div style="font-size:0.74rem; color:var(--muted);">${item.farm}</div></td>
-          <td>${formatGold(p.buys)}</td>
-          <td>${formatGold(p.sells)}</td>
-          <td>${deltaBadge}</td>
-          <td>${soldLabel}</td>
-          <td style="color:var(--emerald); font-weight:700;">${formatGold(net)}</td>
-        </tr>`;
-      }).join('');
-
-      const topEl = document.getElementById('mktTopGainer');
-      if (topEl) {
-        topEl.textContent = bestItem ? `${bestItem} (${bestPct >= 0 ? '+' : ''}${bestPct.toFixed(1)}%)` : '—';
-      }
-      const turnEl = document.getElementById('mktTotalTurnover');
-      if (turnEl) {
-        turnEl.textContent = `${totalTurnover.toLocaleString('pt-BR')} un.`;
+    function render() {
+      const wvEl = document.getElementById('wvDailyList');
+      if (wvEl) {
+        wvEl.innerHTML = (state.wvObjectives || []).map(o => {
+          const ok = o.claimed || (o.progress_complete && o.progress_current >= o.progress_complete);
+          return `<div class="auto-item">
+            <span>${o.title}</span>
+            <span class="badge ${ok ? 'ok' : 'warn'}">${o.progress_current ?? 0}/${o.progress_complete ?? 1}</span>
+          </div>`;
+        }).join('') || '<span class="badge">Nenhum objetivo carregado</span>';
       }
 
-      // Render active sells (o que está vendendo)
-      const activeBox = document.getElementById('activeSellsList');
-      const activeKpi = document.getElementById('mktActiveListings');
-      if (activeKpi) activeKpi.textContent = String(state.activeSells.length);
-      if (activeBox) {
-        if (!state.activeSells.length) {
-          activeBox.innerHTML = '<span class="badge">Nenhuma listagem ativa carregada</span>';
-        } else {
-          activeBox.innerHTML = state.activeSells.slice(0, 8).map(tx => {
-            const name = state.itemNames[tx.item_id] || `Item #${tx.item_id}`;
-            return `<div class="auto-item"><span><strong>${tx.quantity}x</strong> ${name}</span><span class="badge warn">${formatGold(tx.price)}/un</span></div>`;
-          }).join('');
-        }
-      }
-
-      // Render history sells today
-      const histBox = document.getElementById('historySellsList');
-      const mySalesKpi = document.getElementById('mktMySalesToday');
-      const todayKey = getTodayKey();
-      const todaySales = state.historySells.filter(tx => {
-        if (!tx.purchased) return false;
-        const d = new Date(tx.purchased);
-        const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        return k === todayKey;
+      const craftMap = [
+        ['st_mithril', 'lump_of_mithrilium'],
+        ['st_elder', 'glob_of_elder_spirit_residue'],
+        ['st_elonian', 'spool_of_thick_elonian_cord'],
+        ['st_silk', 'spool_of_silk_weaving_thread']
+      ];
+      craftMap.forEach(([elId, craftId]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const done = (state.crafts || []).includes(craftId);
+        el.textContent = done ? 'Feito' : 'Pendente';
+        el.className = done ? 'badge ok' : 'badge';
       });
-      const todayQty = todaySales.reduce((acc, tx) => acc + (tx.quantity || 0), 0);
-      const todayNet = todaySales.reduce((acc, tx) => acc + Math.round((tx.price || 0) * (tx.quantity || 0) * 0.85), 0);
-      if (mySalesKpi) mySalesKpi.textContent = `${todayQty} itens (${formatGold(todayNet)})`;
-      if (histBox) {
-        const list = todaySales.length ? todaySales : state.historySells.slice(0, 6);
-        if (!list.length) {
-          histBox.innerHTML = '<span class="badge">Nenhuma venda concluída encontrada</span>';
-        } else {
-          histBox.innerHTML = list.slice(0, 8).map(tx => {
-            const name = state.itemNames[tx.item_id] || `Item #${tx.item_id}`;
-            return `<div class="auto-item"><span><strong>${tx.quantity}x</strong> ${name}</span><span class="badge ok">${formatGold(Math.round(tx.price * tx.quantity * 0.85))} líq.</span></div>`;
-          }).join('');
-        }
+
+      const chestsEl = document.getElementById('st_chests');
+      if (chestsEl) chestsEl.textContent = `${(state.mapChests || []).length} detectados`;
+      const wbEl = document.getElementById('st_wb');
+      if (wbEl) wbEl.textContent = `${(state.worldBosses || []).length} concluídos`;
+
+      const charsEl = document.getElementById('charsList');
+      if (charsEl) {
+        const sortedChars = getSortedCharacters();
+        const hasMultiple = sortedChars.length > 1;
+        const visibleChars = (hasMultiple && !state.showAllChars) ? sortedChars.slice(0, 1) : sortedChars;
+        charsEl.innerHTML = visibleChars.map((c, idx) => `
+          <div class="auto-item">
+            <span><strong>${c.name}</strong> (${c.profession}) ${idx === 0 ? '<span class="badge ok" style="margin-left:4px;">Logado</span>' : ''}</span>
+            <span class="badge purple">Nv. ${c.level}</span>
+          </div>
+        `).join('') || '<span class="badge">Nenhum personagem</span>';
       }
+
       renderUpgrades();
       evaluateMarketAlerts();
+      updateRotinaAlert();
+      renderHomeDashboard();
+      updatePrompt();
+      syncHudDrawer();
     }
 
-    async function refreshMarket(silent = false) {
-      const statusEl = document.getElementById('marketSyncStatus');
-      const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      try {
-        const ids = MARKET_ITEMS.map(i => i.id).join(',');
-        const res = await fetch(`https://api.guildwars2.com/v2/commerce/prices?ids=${ids}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        data.forEach(row => {
-          state.marketPrices[row.id] = { buys: row.buys.unit_price, sells: row.sells.unit_price, sellQty: row.sells.quantity || 0, buyQty: row.buys.quantity || 0 };
-        });
-        renderMarket();
-        updatePrompt();
-        if (statusEl) {
-          statusEl.className = 'badge ok';
-          statusEl.textContent = marketAutoTimer
-            ? `Atualizado às ${timeStr} • Auto: 3m`
-            : `Atualizado às ${timeStr} • Auto: OFF`;
-        }
-        if (!silent) showToast('Mercado TP atualizado!');
-      } catch (e) {
-        renderMarket();
-        if (statusEl) {
-          statusEl.className = 'badge warn';
-          statusEl.textContent = `Offline/CORS às ${timeStr} (fallback)`;
-        }
-        if (!silent) showToast('Usando preços estimados (offline/CORS)');
+    function getSortedCharacters() {
+      const list = Array.isArray(state.characters) ? [...state.characters] : [];
+      list.sort((a, b) => {
+        const ta = a?.last_modified ? Date.parse(a.last_modified) : 0;
+        const tb = b?.last_modified ? Date.parse(b.last_modified) : 0;
+        if (tb !== ta) return tb - ta;
+        if (state.activeCharacter?.name === a?.name) return -1;
+        if (state.activeCharacter?.name === b?.name) return 1;
+        return 0;
+      });
+      return list;
+    }
+
+    function toggleCharsList() {
+      state.showAllChars = !state.showAllChars;
+      render();
+    }
+
+    function renderHomeDashboard() {
+      // 1. Contagem regressiva até o reset diário (00:00 UTC / 21:00 BRT)
+      const now = new Date();
+      const nextResetUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
+      const diffMin = Math.max(0, Math.floor((nextResetUtc - now) / 60000));
+      const rh = Math.floor(diffMin / 60);
+      const rm = diffMin % 60;
+      const resetEl = document.getElementById('homeResetCountdown');
+      if (resetEl) resetEl.textContent = `Reset diário em ${rh}h ${String(rm).padStart(2, '0')}m`;
+
+      // 2. Próximos eventos com contagem regressiva simples (horários em BRT)
+      const evEl = document.getElementById('homeNextEvents');
+      if (evEl) {
+        const events = [
+          { name: 'Octovine (Auric Basin)', wp: '[&BAIIAAA=]', mins: (120 - (now.getUTCMinutes() + (now.getUTCHours() % 2) * 60)) % 120 },
+          { name: 'Chak Gerent (Tangled Depths)', wp: '[&BPUHAAA=]', mins: (150 - (now.getUTCMinutes() + (now.getUTCHours() % 2) * 60) + 120) % 120 },
+          { name: 'Wyvern Matriarch', wp: '[&BAgIAAA=]', mins: (180 - (now.getUTCMinutes() + (now.getUTCHours() % 2) * 60) + 120) % 120 },
+          { name: 'Tequatl the Sunless', wp: '[&BNABAAA=]', mins: Math.max(15, 180 - now.getUTCMinutes()) }
+        ].sort((a, b) => a.mins - b.mins);
+
+        evEl.innerHTML = events.map(ev => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:0.81rem;">
+            <div>
+              <strong>${ev.name}</strong>
+              <div style="font-size:0.72rem; color:var(--muted);">Em <strong style="color:var(--emerald);">${ev.mins} min</strong></div>
+            </div>
+            <button class="wp" onclick="copyWp('${ev.wp}', '${ev.name}')">${ev.wp}</button>
+          </div>
+        `).join('');
+      }
+
+      // 3. O que está pendente antes do reset
+      const pendEl = document.getElementById('homePendingList');
+      if (pendEl) {
+        const wvPending = (state.wvObjectives || []).filter(o => !(o.claimed || (o.progress_complete && o.progress_current >= o.progress_complete)));
+        const craftsPending = DAILY_CRAFTS_INFO.filter(c => !(state.crafts || []).includes(c.id));
+        const items = [];
+        wvPending.forEach(o => items.push(`<div class="auto-item" style="padding:5px 0;"><span>📌 ${o.title}</span><span class="badge warn">${o.progress_current ?? 0}/${o.progress_complete ?? 1}</span></div>`));
+        craftsPending.forEach(c => items.push(`<div class="auto-item" style="padding:5px 0;"><span>⚒️ ${c.name}</span><span class="badge">Pendente</span></div>`));
+        pendEl.innerHTML = items.length ? items.join('') : '<span class="badge ok">Tudo concluído por hoje! 🎉</span>';
+      }
+
+      // 4. Cards de personagens
+      const sortedChars = getSortedCharacters();
+      if (sortedChars.length && !state.activeCharacter) {
+        state.activeCharacter = sortedChars[0];
+        renderActiveCharacter();
+      }
+      const hasMultiple = sortedChars.length > 1;
+      const visibleChars = (hasMultiple && !state.showAllChars) ? sortedChars.slice(0, 1) : sortedChars;
+
+      const cg = document.getElementById('homeCharsGrid');
+      const cc = document.getElementById('homeCharCount');
+      const homeBtn = document.getElementById('homeCharsToggleBtn');
+      const rotinaBtn = document.getElementById('rotinaCharsToggleBtn');
+
+      if (cc) cc.textContent = `${sortedChars.length} personagem(ns)`;
+      const toggleLabel = state.showAllChars ? 'Minimizar lista' : `Ver todos (${sortedChars.length})`;
+      [homeBtn, rotinaBtn].forEach(btn => {
+        if (!btn) return;
+        btn.style.display = hasMultiple ? 'inline-block' : 'none';
+        btn.textContent = toggleLabel;
+      });
+
+      if (cg) {
+        const profColors = { Ranger: 'var(--emerald)', Engineer: 'var(--gold)', Guardian: 'var(--blue)', Necromancer: 'var(--emerald)', Mesmer: 'var(--purple)', Elementalist: 'var(--red)', Thief: 'var(--muted)', Warrior: 'var(--gold)', Revenant: 'var(--purple)' };
+        cg.innerHTML = visibleChars.map((c, idx) => `
+          <div style="background:var(--bg); border:1px solid ${idx === 0 ? 'rgba(176,124,255,0.5)' : 'var(--border)'}; border-radius:10px; padding:11px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <strong style="font-size:0.88rem;">${c.name}</strong>
+              <span class="badge ${idx === 0 ? 'ok' : ''}">${idx === 0 ? 'Logado' : 'Alt'}</span>
+            </div>
+            <div style="font-size:0.78rem; color:${profColors[c.profession] || 'var(--muted)'}; font-weight:600;">${c.profession} • Nv. ${c.level}</div>
+          </div>
+        `).join('') || '<span class="badge">Conecte a API para ver seus personagens.</span>';
       }
     }
 
-    function toggleMarketAutoSync() {
-      const btn = document.getElementById('marketAutoSyncBtn');
-      const statusEl = document.getElementById('marketSyncStatus');
-      if (marketAutoTimer) {
-        clearInterval(marketAutoTimer);
-        marketAutoTimer = null;
-        btn.textContent = 'Mercado Auto: OFF';
-        if (statusEl) statusEl.textContent = 'Auto-Sync Mercado: pausado';
-        showToast('Auto-Sync do mercado pausado');
+    function updateRotinaAlert() {
+      const wvPending = (state.wvObjectives || []).filter(o => !(o.claimed || (o.progress_complete && o.progress_current >= o.progress_complete))).length;
+      const craftsPending = Math.max(0, 4 - (state.crafts || []).length);
+      const totalPending = wvPending + craftsPending;
+
+      const dot = document.getElementById('rotinaTabDot');
+      const banner = document.getElementById('rotinaMissingBanner');
+      const txt = document.getElementById('rotinaMissingText');
+
+      if (totalPending > 0 && !state.rotinaAlertDismissed) {
+        if (dot) {
+          dot.textContent = totalPending > 9 ? '9+' : String(totalPending);
+          dot.classList.add('show');
+        }
+        if (banner) banner.style.display = 'flex';
+        if (txt) {
+          const parts = [];
+          if (wvPending > 0) parts.push(`<strong>${wvPending}</strong> diária(s) do Wizard's Vault`);
+          if (craftsPending > 0) parts.push(`<strong>${craftsPending}</strong> craft(s) diário(s)`);
+          txt.innerHTML = `Faltam ${parts.join(' e ')} para concluir hoje.`;
+        }
       } else {
-        marketAutoTimer = setInterval(() => refreshMarket(true), MARKET_SYNC_MS);
-        btn.textContent = 'Mercado Auto: 3m';
-        refreshMarket(false);
-        showToast('Auto-Sync do mercado ativado (3 min)');
+        if (dot) dot.classList.remove('show');
+        if (banner) banner.style.display = 'none';
       }
     }
+
+    function dismissRotinaAlert() {
+      state.rotinaAlertDismissed = true;
+      updateRotinaAlert();
+      showToast('Notificação da Rotina do dia dispensada.');
+    }
+
+    function refreshUpgrades() { renderUpgrades(); evaluateMarketAlerts(); showToast('Upgrades e alertas recalculados!'); }
+    function showTab(tabId, btnEl) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById(tabId);
+      if (panel) panel.classList.add('active');
+      if (btnEl) {
+        btnEl.classList.add('active');
+      } else {
+        const idx = ['home','rotas','mercado','upgrades','moedas','rotina','alarmes','wikiyt','assistente'].indexOf(tabId);
+        const btns = document.querySelectorAll('.tab-btn');
+        if (idx >= 0 && btns[idx]) btns[idx].classList.add('active');
+      }
+      if (tabId === 'moedas') renderWallet();
+      if (tabId === 'home') renderHomeDashboard();
+    }
+    function jumpToTab(tabId) {
+      const idx = ['home','rotas','mercado','upgrades','moedas','rotina','alarmes','wikiyt','assistente'].indexOf(tabId);
+      const btns = document.querySelectorAll('.tab-btn');
+      if (idx >= 0 && btns[idx]) showTab(tabId, btns[idx]);
+      else showTab(tabId);
+    }
+    function refreshMarket() { renderMarket(); showToast('Mercado TP atualizado (prévia demo)!'); }
+    function toggleMarketAutoSync() {
+      const b = document.getElementById('marketAutoSyncBtn');
+      b.textContent = b.textContent.includes('3m') ? 'Mercado Auto: OFF' : 'Mercado Auto: 3m';
+      showToast(b.textContent);
+    }
+    function toggleAutoSync() {
+      const b = document.getElementById('autoSyncBtn');
+      b.textContent = b.textContent.includes('OFF') ? 'Auto-Sync: 2m' : 'Auto-Sync: OFF';
+      showToast(b.textContent);
+    }
+    function connectApi() { showToast('Modo Prévia: usando dados demonstrativos.'); }
+    function clearApi() { document.getElementById('apiKeyInput').value = ''; showToast('API Key limpa.'); }
 
     function renderRoutes() {
+      const emptyEl = document.getElementById('routesEmptyState');
+      const activeEl = document.getElementById('routesActiveContent');
+      const kpiProfitEl = document.getElementById('kpiRouteProfit');
+      const stepsEl = document.getElementById('routeStepsContainer');
+      if (!state.hasActiveRoute) {
+        if (emptyEl) emptyEl.style.display = 'block';
+        if (activeEl) activeEl.style.display = 'none';
+        if (kpiProfitEl) kpiProfitEl.textContent = '—';
+        if (stepsEl) stepsEl.innerHTML = '';
+        syncHudDrawer();
+        return;
+      }
+      if (emptyEl) emptyEl.style.display = 'none';
+      if (activeEl) activeEl.style.display = 'block';
       const key = document.getElementById('routeSelect').value;
       const route = ROUTES[key] || ROUTES.flax_chain;
-      document.getElementById('kpiRouteProfit').textContent = route.profitPerHour;
-      const box = document.getElementById('routeStepsContainer');
-      box.innerHTML = route.steps.map(s => `
+      if (kpiProfitEl) kpiProfitEl.textContent = route.profitPerHour;
+      if (stepsEl) stepsEl.innerHTML = route.steps.map(s => {
+        const dropsHtml = (s.drops && s.drops.length) ? `
+          <div style="margin-top:8px; padding:8px 10px; background:var(--card-2); border:1px solid var(--border); border-radius:8px;">
+            <div style="font-size:0.75rem; font-weight:700; color:var(--gold); margin-bottom:5px;">💎 Possíveis Drops Valiosos (Mercado TP):</div>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              ${s.drops.map(d => {
+                const name = state.itemNames[d.id] || `Item #${d.id}`;
+                const price = getItemPrice(d.id);
+                const netSell = Math.round((price.sells || 0) * 0.85);
+                return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.79rem;">
+                  <span><strong>${name}</strong> <span style="color:var(--muted); font-size:0.73rem;">— ${d.note}</span></span>
+                  <span class="badge ok" title="Venda listada no TP (Líquido -15%: ${formatGold(netSell)})">TP: ${formatGold(price.sells)}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        return `
         <div class="route-step">
           <div class="route-step-top">
             <div><strong>Etapa ${s.order}: ${s.zone}</strong> <span class="badge ok">Est. ${s.estGold}</span></div>
             <button class="wp" onclick="copyWp('${s.wp}', 'TP Entrada')">TP Entrada: ${s.wp}</button>
           </div>
-          <div style="font-size:0.88rem; color:var(--text);">Foco: ${s.focus}</div>
-          <div style="font-size:0.83rem; color:var(--muted); margin-top:3px;">Blish HUD+: ${s.blishNote}</div>
+          <div style="font-size:0.86rem;">Foco: ${s.focus}</div>
+          <div style="font-size:0.81rem; color:var(--muted); margin-top:2px;">Nota de rota: ${s.routeNote}</div>
+          ${dropsHtml}
           <div class="route-next">
             <span>Fim da rota → Próximo TP: <strong>${s.nextZone}</strong></span>
             <button class="tp-next" onclick="copyWp('${s.nextWp}', 'Próximo TP')">TP Próxima Fazenda: ${s.nextWp}</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+      syncHudDrawer();
     }
-
-    function copyAllWaypoints() {
-      const key = document.getElementById('routeSelect').value;
-      const route = ROUTES[key] || ROUTES.flax_chain;
-      const list = route.steps.map(s => `${s.zone}: ${s.wp} -> Próximo (${s.nextZone}): ${s.nextWp}`).join(' | ');
-      navigator.clipboard.writeText(list);
-      showToast('Todos os TPs da rota copiados!');
-    }
-
-    function applyCustomRouteFromText() {
-      const txt = (document.getElementById('customFarmRequest').value || '').toLowerCase();
-      const sel = document.getElementById('routeSelect');
-      if (txt.includes('pesca') || txt.includes('ambergris')) sel.value = 'fishing_chain';
-      else if (txt.includes('madeira') || txt.includes('wood') || txt.includes('lei')) sel.value = 'wood_chain';
-      else if (txt.includes('meta') || txt.includes('octovine') || txt.includes('dragonfall')) sel.value = 'meta_chain';
-      else sel.value = 'flax_chain';
+    function quickGenerateRoute(routeKey) {
+      const s = document.getElementById('routeSelect');
+      if (s && ROUTES[routeKey]) s.value = routeKey;
+      state.hasActiveRoute = true;
       renderRoutes();
-    loadFarmSession();
-      showTab('rotas', document.querySelectorAll('.tab-btn')[0]);
-      showToast('Rota ajustada na aba Rotas & Blish HUD!');
+      showToast('Rotina montada e carregada!');
+    }
+    function clearActiveRoute() {
+      state.hasActiveRoute = false;
+      renderRoutes();
+      showToast('Rota limpa. Peça uma nova rotina ao Gemini!');
+    }
+    function copyAllWaypoints() {
+      if (!state.hasActiveRoute) { showToast('Nenhuma rota ativa ainda.'); return; }
+      const route = ROUTES[document.getElementById('routeSelect').value] || ROUTES.flax_chain;
+      copyText(route.steps.map(s => `${s.zone}: ${s.wp}`).join(' | '), 'Todos os TPs da rota copiados!');
     }
 
-    function setCraftBadge(id, done) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = done ? 'Concluído (API)' : 'Pendente';
-      el.className = done ? 'badge ok' : 'badge';
-    }
-
-
-    const GOAL_STORAGE_KEY = 'gw2_gold_goal_v1';
-    const goalConfig = { gold: 500, period: 'weekly' };
-
-    function loadGoalConfig() {
-      try {
-        const raw = localStorage.getItem(GOAL_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (typeof parsed.gold === 'number' && parsed.gold >= 0) goalConfig.gold = parsed.gold;
-          if (['weekly', 'monthly', 'free', 'none'].includes(parsed.period)) goalConfig.period = parsed.period;
-        }
-      } catch (e) {}
-      const inp = document.getElementById('goalGoldInput');
-      const sel = document.getElementById('goalPeriodSelect');
-      if (inp) inp.value = String(goalConfig.gold);
-      if (sel) sel.value = goalConfig.period;
-    }
-
-    function saveGoalConfig() {
-      const inp = document.getElementById('goalGoldInput');
-      const sel = document.getElementById('goalPeriodSelect');
-      const val = Math.max(0, Number(inp ? inp.value : 500) || 0);
-      const period = sel ? sel.value : 'weekly';
-      goalConfig.gold = val;
-      goalConfig.period = period;
-      try {
-        localStorage.setItem(GOAL_STORAGE_KEY, JSON.stringify(goalConfig));
-      } catch (e) {}
-      render();
-    syncHudDrawer();
-      showToast('Meta de ouro salva!');
-    }
-
-    function getGoalPeriodLabel(period) {
-      if (period === 'weekly') return 'Meta semanal';
-      if (period === 'monthly') return 'Meta mensal';
-      if (period === 'free') return 'Meta livre';
-      return 'Sem meta';
-    }
-
-    function render() {
-      document.getElementById('kpiGold').textContent = formatGold(state.goldCopper);
-      const goldVal = state.goldCopper / 10000;
-      const goalLabelEl = document.getElementById('kpiGoldLabel');
-      const headerGoalEl = document.getElementById('headerGoalLabel');
-      const barEl = document.getElementById('goldBar');
-      const paceEl = document.getElementById('goalMetaSub');
-
-      if (goalConfig.period === 'none' || goalConfig.gold <= 0) {
-        if (goalLabelEl) goalLabelEl.textContent = 'Ouro Atual (Sem meta ativa)';
-        if (headerGoalEl) headerGoalEl.innerHTML = 'Foco livre: <strong>sem meta de ouro</strong>';
-        if (barEl) barEl.style.width = '0%';
-        if (paceEl) paceEl.textContent = 'Modo livre ativo — sem pressão de alvo.';
+    /* Farm Session */
+    function updateFarmBadges() {
+      const st = document.getElementById('farmSessionStatus');
+      const sBtn = document.getElementById('farmStartBtn');
+      const pBtn = document.getElementById('farmPauseBtn');
+      const fBtn = document.getElementById('farmFinishBtn');
+      if (farmSession.active && farmSession.paused) {
+        st.className = 'badge warn'; st.textContent = `Sessão: PAUSADA • ${formatDuration(farmSession.elapsedSec)}`;
+      } else if (farmSession.active) {
+        st.className = 'badge ok'; st.textContent = `Sessão: ATIVA • ${formatDuration(farmSession.elapsedSec)}`;
       } else {
-        const pLabel = getGoalPeriodLabel(goalConfig.period);
-        const pct = Math.min(100, (goldVal / goalConfig.gold) * 100);
-        if (goalLabelEl) goalLabelEl.textContent = `Ouro Atual (${pLabel}: ${goalConfig.gold}g)`;
-        if (headerGoalEl) headerGoalEl.innerHTML = `${pLabel}: <strong>${goalConfig.gold}g</strong>`;
-        if (barEl) barEl.style.width = pct + '%';
-        const remaining = Math.max(0, goalConfig.gold - goldVal);
-        const days = goalConfig.period === 'weekly' ? 7 : (goalConfig.period === 'monthly' ? 30 : 0);
-        if (paceEl) {
-          if (remaining === 0) {
-            paceEl.textContent = `Meta atingida (${pct.toFixed(0)}%)!`;
-          } else if (days > 0) {
-            paceEl.textContent = `${pct.toFixed(0)}% • Faltam ${remaining.toFixed(1)}g (~${(remaining / days).toFixed(1)}g/dia)`;
-          } else {
-            paceEl.textContent = `${pct.toFixed(0)}% • Faltam ${remaining.toFixed(1)}g`;
-          }
-        }
+        st.className = 'badge'; st.textContent = `Sessão: parado • ${formatDuration(farmSession.elapsedSec)}`;
       }
-      document.getElementById('kpiVM').textContent = state.vm.toLocaleString('pt-BR');
+      sBtn.disabled = farmSession.active && !farmSession.paused;
+      pBtn.disabled = !farmSession.active;
+      pBtn.textContent = farmSession.paused ? '▶ Retomar' : '⏸ Pausar';
+      fBtn.disabled = !farmSession.active && Object.keys(farmSession.collected).length === 0;
 
-      const hasM = state.crafts.includes('lump_of_mithrilium');
-      const hasE = state.crafts.includes('glob_of_elder_spirit_residue');
-      const hasEl = state.crafts.includes('spool_of_thick_elonian_cord');
-      const hasS = state.crafts.includes('spool_of_silk_weaving_thread');
-      setCraftBadge('st_mithril', hasM);
-      setCraftBadge('st_elder', hasE);
-      setCraftBadge('st_elonian', hasEl);
-      setCraftBadge('st_silk', hasS);
-
-      const chestsEl = document.getElementById('st_chests');
-      chestsEl.textContent = `${state.mapChests.length} detectados`;
-      chestsEl.className = state.mapChests.length > 0 ? 'badge ok' : 'badge';
-
-      const wbEl = document.getElementById('st_wb');
-      wbEl.textContent = `${state.worldBosses.length} concluídos`;
-      wbEl.className = state.worldBosses.length > 0 ? 'badge ok' : 'badge';
-
-      const wvBox = document.getElementById('wvDailyList');
-      if (!state.wvObjectives.length) {
-        wvBox.innerHTML = '<span class="badge">Nenhuma diária carregada</span>';
-      } else {
-        wvBox.innerHTML = state.wvObjectives.map(o => {
-          const done = o.claimed || (o.progress_current >= o.progress_complete);
-          return `<div class="auto-item"><span>${o.title} (${o.progress_current}/${o.progress_complete})</span><span class="badge ${done ? 'ok' : 'warn'}">${done ? 'Concluída' : 'Pendente'}</span></div>`;
-        }).join('');
+      // Sincroniza HUD flutuante do relógio de farm
+      const ftHud = document.getElementById('farmTimerHud');
+      const ftClock = document.getElementById('ftClock');
+      const ftBtn = document.getElementById('ftPlayPauseBtn');
+      const ftNet = document.getElementById('ftNetVal');
+      if (ftHud) ftHud.classList.toggle('show', farmSession.active);
+      if (ftClock) {
+        ftClock.textContent = formatDuration(farmSession.elapsedSec);
+        ftClock.className = farmSession.paused ? 'ft-clock paused' : 'ft-clock';
+      }
+      if (ftBtn) {
+        ftBtn.textContent = farmSession.paused ? '▶ Play' : '⏸ Pausa';
+      }
+      if (ftNet) {
+        let gross = 0;
+        MARKET_ITEMS.slice(0, 6).forEach(it => {
+          gross += (farmSession.collected[it.id] || 0) * getItemPrice(it.id).sells;
+        });
+        ftNet.textContent = formatGold(Math.round(gross * 0.85));
       }
 
-      const charsBox = document.getElementById('charsList');
-      charsBox.innerHTML = state.characters.length
-        ? state.characters.map(c => `<span class="badge ok" style="margin:3px;">${c.name} • ${c.profession} Lv.${c.level}</span>`).join('')
-        : '<span class="badge">Aguardando sincronização</span>';
-
-      const craftDoneCount = [hasM, hasE, hasEl, hasS].filter(Boolean).length;
-      const wvDoneCount = state.wvObjectives.filter(o => o.claimed || (o.progress_current >= o.progress_complete)).length;
-      document.getElementById('kpiAuto').textContent = `${craftDoneCount + wvDoneCount} / ${4 + state.wvObjectives.length}`;
-      updatePrompt();
+      syncHudDrawer();
+    }
+    function startFarmSession() {
+      farmSession.active = true; farmSession.paused = false; farmSession.elapsedSec = 0; farmSession.collected = {}; farmSession.lastSummary = null;
+      document.getElementById('farmSummaryReport').style.display = 'none';
+      clearInterval(farmTimerInterval);
+      farmTimerInterval = setInterval(() => { if (farmSession.active && !farmSession.paused) { farmSession.elapsedSec++; updateFarmBadges(); } }, 1000);
+      renderFarmSession();
+      showToast('START! Relógio de farm iniciado.');
+    }
+    function togglePauseFarmSession() {
+      if (!farmSession.active) return;
+      farmSession.paused = !farmSession.paused;
+      updateFarmBadges();
+      showToast(farmSession.paused ? 'Farm pausado.' : 'Farm retomado!');
+    }
+    function addCollectedItem(id, delta) {
+      if (!farmSession.active) { startFarmSession(); }
+      const next = Math.max(0, (farmSession.collected[id] || 0) + delta);
+      if (next === 0) delete farmSession.collected[id]; else farmSession.collected[id] = next;
+      renderFarmSession();
+    }
+    function finishFarmSession() {
+      farmSession.active = false; farmSession.paused = false; clearInterval(farmTimerInterval);
+      let gross = 0; const rows = [];
+      MARKET_ITEMS.slice(0, 6).forEach(it => {
+        const q = farmSession.collected[it.id] || 0;
+        if (q > 0) { const tot = q * getItemPrice(it.id).sells; gross += tot; rows.push(`<li>${q}x <strong>${it.name}</strong> — ${formatGold(tot)}</li>`); }
+      });
+      const net = Math.round(gross * 0.85);
+      const perH = Math.round(net / Math.max(farmSession.elapsedSec / 3600, 1 / 60));
+      const rep = document.getElementById('farmSummaryReport');
+      rep.innerHTML = `<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <strong style="color:var(--emerald);">🏁 Farm Finalizado — Total Somado (${formatDuration(farmSession.elapsedSec)})</strong>
+        <span class="badge ok">Ritmo Líq.: ${formatGold(perH)}/h</span>
+      </div>
+      <div style="font-size:0.85rem; margin-bottom:6px;">Bruto: <strong>${formatGold(gross)}</strong> • Líquido (-15% TP): <strong style="color:var(--gold);">${formatGold(net)}</strong></div>
+      <ul style="margin-left:18px; font-size:0.81rem; color:var(--muted);">${rows.join('') || '<li>Nenhum item registrado durante a sessão.</li>'}</ul>`;
+      rep.style.display = 'block';
+      updateFarmBadges();
+      jumpToTab('rotas');
+      rep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast(`🏁 Acabou! Total líquido: ${formatGold(net)}`);
+    }
+    function startFarmSession() {
+      farmSession.active = true; farmSession.paused = false; farmSession.elapsedSec = 0; farmSession.collected = {}; farmSession.lastSummary = null;
+      document.getElementById('farmSummaryReport').style.display = 'none';
+      clearInterval(farmTimerInterval);
+      farmTimerInterval = setInterval(() => { if (farmSession.active && !farmSession.paused) { farmSession.elapsedSec++; updateFarmBadges(); } }, 1000);
+      renderFarmSession();
+      showToast('START! Sessão de farm iniciada.');
+    }
+    function togglePauseFarmSession() {
+      if (!farmSession.active) return;
+      farmSession.paused = !farmSession.paused;
+      updateFarmBadges();
+      showToast(farmSession.paused ? 'Farm pausado.' : 'Farm retomado!');
+    }
+    function addCollectedItem(id, delta) {
+      if (!farmSession.active) { startFarmSession(); }
+      const next = Math.max(0, (farmSession.collected[id] || 0) + delta);
+      if (next === 0) delete farmSession.collected[id]; else farmSession.collected[id] = next;
+      renderFarmSession();
+    }
+    function finishFarmSession() {
+      farmSession.active = false; farmSession.paused = false; clearInterval(farmTimerInterval);
+      let gross = 0; const rows = [];
+      MARKET_ITEMS.slice(0, 6).forEach(it => {
+        const q = farmSession.collected[it.id] || 0;
+        if (q > 0) { const tot = q * getItemPrice(it.id).sells; gross += tot; rows.push(`<li>${q}x <strong>${it.name}</strong> — ${formatGold(tot)}</li>`); }
+      });
+      const net = Math.round(gross * 0.85);
+      const perH = Math.round(net / Math.max(farmSession.elapsedSec / 3600, 1 / 60));
+      const rep = document.getElementById('farmSummaryReport');
+      rep.innerHTML = `<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <strong style="color:var(--emerald);">✅ Resumo Final (${formatDuration(farmSession.elapsedSec)})</strong>
+        <span class="badge ok">Ritmo Líq.: ${formatGold(perH)}/h</span>
+      </div>
+      <div style="font-size:0.85rem; margin-bottom:6px;">Bruto: <strong>${formatGold(gross)}</strong> • Líquido (-15% TP): <strong style="color:var(--gold);">${formatGold(net)}</strong></div>
+      <ul style="margin-left:18px; font-size:0.81rem; color:var(--muted);">${rows.join('') || '<li>Nenhum item registrado.</li>'}</ul>`;
+      rep.style.display = 'block';
+      updateFarmBadges();
+      showToast(`Farm finalizado! Líquido: ${formatGold(net)}`);
+    }
+    function renderFarmSession() {
+      let gross = 0;
+      document.getElementById('farmCollectorControls').innerHTML = MARKET_ITEMS.slice(0, 6).map(it => {
+        const qty = farmSession.collected[it.id] || 0;
+        const unit = getItemPrice(it.id).sells;
+        gross += qty * unit;
+        return `<div class="route-step" style="margin:0; padding:9px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;"><strong style="font-size:0.81rem;">${it.name}</strong><span class="badge ok">${qty}x</span></div>
+          <div style="font-size:0.73rem; color:var(--muted); margin:3px 0 6px;">Unit: ${formatGold(unit)} • Sub: ${formatGold(qty * unit)}</div>
+          <div style="display:flex; gap:5px;">
+            <button class="secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="addCollectedItem(${it.id}, -1)">-1</button>
+            <button class="wp" onclick="addCollectedItem(${it.id}, 1)">+1</button>
+            <button class="tp-next" onclick="addCollectedItem(${it.id}, 10)">+10</button>
+          </div>
+        </div>`;
+      }).join('');
+      document.getElementById('farmLiveGross').textContent = `Bruto: ${formatGold(gross)}`;
+      document.getElementById('farmLiveNet').textContent = `Líquido (-15%): ${formatGold(Math.round(gross * 0.85))}`;
+      updateFarmBadges();
     }
 
+    /* Alarmes & Saúde */
+    function savePrefs() {
+      userPrefs.waterEnabled = document.getElementById('prefWaterEnabled').checked;
+      userPrefs.marketAlerts = document.getElementById('prefMarketAlerts').checked;
+      userPrefs.craftAlerts = document.getElementById('prefCraftAlerts').checked;
+      userPrefs.soundEnabled = document.getElementById('prefSoundEnabled').checked;
+      evaluateMarketAlerts(); syncHudDrawer(); showToast('Preferências salvas!');
+    }
+    function applyAlarmPreset() {
+      const p = document.getElementById('alarmPresetSelect').value.split('|');
+      document.getElementById('alarmWpInput').value = p[1];
+      document.getElementById('alarmLabelInput').value = p[2];
+    }
+    function addCustomAlarm() {
+      alarms.push({
+        id: 'alm_' + Date.now(),
+        label: document.getElementById('alarmLabelInput').value.trim() || 'Boss',
+        wp: document.getElementById('alarmWpInput').value.trim() || '[&BBIAAAA=]',
+        time: document.getElementById('alarmTimeInput').value || '21:00'
+      });
+      renderAlarms(); showToast('Alarme adicionado!');
+    }
+    function deleteAlarm(id) { alarms = alarms.filter(a => a.id !== id); renderAlarms(); }
+    function renderAlarms() {
+      document.getElementById('alarmsListBox').innerHTML = alarms.map(a => `
+        <div class="auto-item">
+          <div><strong>${a.time}</strong> — ${a.label} <span class="badge">${a.wp}</span></div>
+          <button class="secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="deleteAlarm('${a.id}')">Remover</button>
+        </div>
+      `).join('') || '<span class="badge">Nenhum alarme</span>';
+    }
+    function playAlarmTone() {
+      if (!userPrefs.soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 880; gain.gain.value = 0.06;
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); setTimeout(() => osc.stop(), 200);
+      } catch (e) {}
+    }
+    function triggerAlarm(alarm) {
+      activeAlarmPayload = alarm;
+      document.getElementById('alarmBannerTitle').textContent = `⏰ Alarme: ${alarm.label} (${alarm.time})`;
+      document.getElementById('alarmBannerBody').textContent = `Clique neste aviso para desligar o som, fechar e copiar o TP ${alarm.wp} para o chat.`;
+      document.getElementById('alarmBanner').style.display = 'block';
+      pushHudNotification(`⏰ Boss / Alarme: ${alarm.label}`, `Horário: <strong>${alarm.time}</strong> • TP: <code>${alarm.wp}</code>`);
+      playAlarmTone();
+      clearInterval(alarmBeepTimer);
+      alarmBeepTimer = setInterval(playAlarmTone, 2500);
+    }
+    function ackAlarmBanner() {
+      clearInterval(alarmBeepTimer); alarmBeepTimer = null;
+      const wp = activeAlarmPayload?.wp || '';
+      if (wp) copyText(wp, `Som desligado • TP copiado: ${wp}`);
+      else showToast('Aviso fechado.');
+      activeAlarmPayload = null;
+      document.getElementById('alarmBanner').style.display = 'none';
+    }
+    function triggerWaterReminder(manual = false) {
+      if (!manual && !userPrefs.waterEnabled) return;
+      activeAlarmPayload = null;
+      document.getElementById('alarmBannerTitle').textContent = '💧 Lembrete de Hidratação (a cada 2h)';
+      document.getElementById('alarmBannerBody').textContent = 'Já bebeu água hoje? Faça uma pausa rápida e clique aqui para fechar.';
+      document.getElementById('alarmBanner').style.display = 'block';
+      showToast('💧 Já bebeu água hoje?');
+    }
+
+    /* Prompt Gemini */
     function updatePrompt() {
       const req = document.getElementById('customFarmRequest').value;
-      const g = (state.goldCopper / 10000).toFixed(1);
-      const ecto = state.marketPrices[19721]?.sells || 3400;
-      const amber = state.marketPrices[96347]?.sells || 4200;
       document.getElementById('geminiPrompt').value =
 `Pedido de rota GW2: ${req}
-Contexto atual: Ouro ${g}g (${goalConfig.period === 'none' ? 'sem meta' : `meta ${goalConfig.gold}g/${getGoalPeriodLabel(goalConfig.period)}`}) | VM ${state.vm} | Crafts ${state.crafts.length}/4
-Preços TP base: Ectoplasm ${formatGold(ecto)} | Ambergris ${formatGold(amber)}.
-Considere também o lucro de Material Upgrades (T5→T6) usando os itens já presentes no meu banco/armazém.
-Monte uma rota superior ao Blish HUD com: (1) justificativa de mercado, (2) waypoint de entrada, (3) sequência de coleta, (4) TP de saída no final de cada fazenda para o próximo local de alto recurso.`;
+Contexto atual: Ouro ${(state.goldCopper/10000).toFixed(1)}g (meta ${goalConfig.gold}g/${getGoalPeriodLabel(goalConfig.period)}) | VM ${state.vm} | Crafts ${state.crafts.length}/4
+Preços TP base: Ectoplasm ${formatGold(getItemPrice(19721).sells)} | Ambergris ${formatGold(getItemPrice(96347).sells)} | Flax ${formatGold(getItemPrice(74090).sells)} | Ancient Wood ${formatGold(getItemPrice(19725).sells)}.
+Para cada etapa da rotina:
+1. Informe os waypoints de entrada e saída (TP Chain).
+2. Liste os possíveis drops valiosos e seus valores atuais no mercado (TP bruto e líquido -15%).
+3. Considere upgrades T5→T6 no Mystic Forge com materiais do banco quando compensar.`;
+    }
+    function copyPrompt() { copyText(document.getElementById('geminiPrompt').value, 'Prompt copiado para o Gemini!'); }
+    function applyCustomRouteFromText() {
+      const t = document.getElementById('customFarmRequest').value.toLowerCase();
+      const s = document.getElementById('routeSelect');
+      s.value = t.includes('pesca') || t.includes('ambergris') ? 'fishing_chain' : t.includes('madeira') ? 'wood_chain' : t.includes('meta') ? 'meta_chain' : 'flax_chain';
+      state.hasActiveRoute = true;
+      renderRoutes(); jumpToTab('rotas'); showToast('Rotina gerada pelo Gemini e aplicada!');
     }
 
-    function copyPrompt() {
-      navigator.clipboard.writeText(document.getElementById('geminiPrompt').value);
-      showToast('Prompt copiado para o Gemini!');
+    /* HUD Categorizado */
+    function syncPrefFromHud(prefKey, checked) {
+      if (typeof userPrefs !== 'undefined') userPrefs[prefKey] = checked;
+      const map = {
+        waterEnabled: 'prefWaterEnabled',
+        marketAlerts: 'prefMarketAlerts',
+        craftAlerts: 'prefCraftAlerts',
+        soundEnabled: 'prefSoundEnabled'
+      };
+      const mainEl = document.getElementById(map[prefKey]);
+      if (mainEl) mainEl.checked = checked;
+      if (typeof savePrefs === 'function') savePrefs();
+      else showToast('Preferência atualizada!');
     }
-
-    function cleanKey(raw) { return (raw || '').replace(/[\s"']+/g, '').trim(); }
-
-    async function fetchJson(url) {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    }
-
-    async function connectApi() {
-      const key = cleanKey(document.getElementById('apiKeyInput').value);
-      if (!key) { showToast('Cole uma API Key válida'); return; }
-      localStorage.setItem('gw2_api_key', key);
-      const status = document.getElementById('apiStatus');
-      status.innerHTML = 'Sincronizando...';
-      try {
-        const tk = await fetchJson(`https://api.guildwars2.com/v2/tokeninfo?access_token=${encodeURIComponent(key)}`);
-        const perms = tk.permissions || [];
-        const need = ['account', 'wallet', 'characters', 'progression', 'tradingpost', 'inventories'];
-        status.innerHTML = need.map(n => `<span class="badge ${perms.includes(n) ? 'ok' : 'err'}">${n}: ${perms.includes(n) ? 'OK' : 'FALTA'}</span>`).join(' ');
-        const q = encodeURIComponent(key);
-        const [walletR, craftsR, wvR, chestsR, wbR, charsR, activeSellsR, histSellsR, matR, bankR] = await Promise.allSettled([
-          fetchJson(`https://api.guildwars2.com/v2/account/wallet?access_token=${q}`),
-          fetchJson(`https://api.guildwars2.com/v2/account/dailycrafting?access_token=${q}`),
-          fetchJson(`https://api.guildwars2.com/v2/account/wizardsvault/daily?access_token=${q}`),
-          fetchJson(`https://api.guildwars2.com/v2/account/mapchests?access_token=${q}`),
-          fetchJson(`https://api.guildwars2.com/v2/account/worldbosses?access_token=${q}`),
-          fetchJson(`https://api.guildwars2.com/v2/characters?ids=all&access_token=${q}`),
-          fetchJson(`https://api.guildwars2.com/v2/commerce/transactions/current/sells?access_token=${q}`),
-          fetchJson(`https://api.guildwars2.com/v2/commerce/transactions/history/sells?access_token=${q}`),
-          fetchJson(`https://api.guildwars2.com/v2/account/materials?access_token=${q}`),
-          fetchJson(`https://api.guildwars2.com/v2/account/bank?access_token=${q}`)
-        ]);
-        if (walletR.status === 'fulfilled') {
-          const byId = id => (walletR.value.find(w => w.id === id) || {}).value || 0;
-          state.goldCopper = byId(1); state.vm = byId(45); state.ice = byId(52);
-        }
-        if (craftsR.status === 'fulfilled') state.crafts = craftsR.value || [];
-        if (wvR.status === 'fulfilled') state.wvObjectives = (wvR.value && wvR.value.objectives) || [];
-        if (chestsR.status === 'fulfilled') state.mapChests = chestsR.value || [];
-        if (wbR.status === 'fulfilled') state.worldBosses = wbR.value || [];
-        if (charsR.status === 'fulfilled') state.characters = charsR.value || [];
-        if (activeSellsR.status === 'fulfilled') state.activeSells = activeSellsR.value || [];
-        if (histSellsR.status === 'fulfilled') state.historySells = histSellsR.value || [];
-        // Somar Armazém de Materiais + Banco
-        const counts = {};
-        if (matR.status === 'fulfilled' && Array.isArray(matR.value)) {
-          matR.value.forEach(m => { if (m && m.id) counts[m.id] = (counts[m.id] || 0) + (m.count || 0); });
-        }
-        if (bankR.status === 'fulfilled' && Array.isArray(bankR.value)) {
-          bankR.value.forEach(b => { if (b && b.id) counts[b.id] = (counts[b.id] || 0) + (b.count || 0); });
-        }
-        state.inventoryCounts = counts;
-        const bBadge = document.getElementById('bankSyncBadge');
-        if (bBadge) {
-          const ok = matR.status === 'fulfilled' || bankR.status === 'fulfilled';
-          bBadge.className = ok ? 'badge ok' : 'badge err';
-          bBadge.textContent = ok ? 'Banco/Armazém sincronizados!' : 'Sem permissão inventories na chave';
-        }
-        // Resolve unknown item names for transactions
-        const unknownIds = [...new Set([...state.activeSells, ...state.historySells].map(t => t.item_id).filter(id => !state.itemNames[id]))].slice(0, 50);
-        if (unknownIds.length) {
-          try {
-            const itemsData = await fetchJson(`https://api.guildwars2.com/v2/items?ids=${unknownIds.join(',')}`);
-            itemsData.forEach(it => state.itemNames[it.id] = it.name);
-          } catch (e) {}
-        }
-        renderMarket();
-        document.getElementById('modeBadge').textContent = 'API Sincronizada';
-        document.getElementById('modeBadge').className = 'badge ok';
-        render();
-    syncHudDrawer();
-        showToast('API sincronizada!');
-      } catch (e) {
-        status.innerHTML = `<span class="badge err">Erro: ${e.message}</span>`;
+    function pushHudNotification(title, bodyHtml) {
+      state.unreadNotif = { title, bodyHtml };
+      state.unreadCount = (state.unreadCount || 0) + 1;
+      const dot = document.getElementById('hudNotifDot');
+      if (dot) {
+        dot.textContent = state.unreadCount > 9 ? '9+' : String(state.unreadCount);
+        dot.classList.add('show');
       }
     }
+    function dismissHudNotifBox() {
+      const box = document.getElementById('hudLatestNotif');
+      if (box) box.style.display = 'none';
+    }
+    function toggleHudDrawer() {
+      const drawer = document.getElementById('hudDrawer');
+      const willOpen = !drawer.classList.contains('open');
+      drawer.classList.toggle('open');
+      if (willOpen && state.unreadNotif) {
+        const dot = document.getElementById('hudNotifDot');
+        if (dot) dot.classList.remove('show');
+        const box = document.getElementById('hudLatestNotif');
+        const titleEl = document.getElementById('hudLatestNotifTitle');
+        const bodyEl = document.getElementById('hudLatestNotifBody');
+        if (box && titleEl && bodyEl) {
+          titleEl.textContent = state.unreadNotif.title;
+          bodyEl.innerHTML = state.unreadNotif.bodyHtml;
+          box.style.display = 'block';
+        }
+        state.unreadCount = 0;
+      }
+      syncHudDrawer();
+    }
+    function toggleHudCat(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+    }
+    function syncHudDrawer() {
+      const st = document.getElementById('hudFarmStatus');
+      if (st) {
+        st.textContent = farmSession.active ? (farmSession.paused ? `Pausado • ${formatDuration(farmSession.elapsedSec)}` : `Ativo • ${formatDuration(farmSession.elapsedSec)}`) : `Parado • ${formatDuration(farmSession.elapsedSec)}`;
+        st.className = farmSession.active ? (farmSession.paused ? 'badge warn' : 'badge ok') : 'badge';
+      }
+      const hn = document.getElementById('hudFarmNet');
+      if (hn) hn.textContent = document.getElementById('farmLiveNet')?.textContent.replace('Líquido (-15%): ', '') || '0g 00s 00c';
+      if (!state.hasActiveRoute) {
+        document.getElementById('hudRouteName').textContent = 'Aguardando pedido';
+        document.getElementById('hudRouteRate').textContent = '—';
+      } else {
+        const rKey = document.getElementById('routeSelect')?.value || 'flax_chain';
+        const route = ROUTES[rKey] || ROUTES.flax_chain;
+        document.getElementById('hudRouteName').textContent = route.label.split('(')[0].trim();
+        document.getElementById('hudRouteRate').textContent = route.profitPerHour;
+      }
+      document.getElementById('hudBestUpgrade').textContent = document.getElementById('upgBestName')?.textContent || '—';
+      const hw = document.getElementById('hudWaterState');
+      hw.textContent = userPrefs.waterEnabled ? 'Ativo' : 'Off';
+      hw.className = userPrefs.waterEnabled ? 'badge ok' : 'badge';
 
-    function toggleAutoSync() {
-      const btn = document.getElementById('autoSyncBtn');
-      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; btn.textContent = 'Auto-Sync: OFF'; }
-      else { connectApi(); autoTimer = setInterval(connectApi, 120000); btn.textContent = 'Auto-Sync: 2m'; }
+      // Sincroniza checkboxes da engrenagem de personalização no HUD
+      const hpWater = document.getElementById('hudPrefWater');
+      const hpMarket = document.getElementById('hudPrefMarket');
+      const hpCraft = document.getElementById('hudPrefCraft');
+      const hpSound = document.getElementById('hudPrefSound');
+      if (hpWater) hpWater.checked = !!userPrefs.waterEnabled;
+      if (hpMarket) hpMarket.checked = !!userPrefs.marketAlerts;
+      if (hpCraft) hpCraft.checked = !!userPrefs.craftAlerts;
+      if (hpSound) hpSound.checked = !!userPrefs.soundEnabled;
+
+      // Sincroniza Diárias do Jogo (Wizard's Vault + Crafts)
+      const wv = state.wvObjectives || [];
+      const wvDone = wv.filter(o => o.claimed || (o.progress_complete && o.progress_current >= o.progress_complete)).length;
+      const hudWvBadge = document.getElementById('hudWvBadge');
+      if (hudWvBadge) {
+        hudWvBadge.textContent = `${wvDone} / ${wv.length}`;
+        hudWvBadge.className = (wv.length && wvDone === wv.length) ? 'badge ok' : 'badge warn';
+      }
+      const hudWvList = document.getElementById('hudWvList');
+      if (hudWvList) {
+        hudWvList.innerHTML = wv.length
+          ? wv.map(o => {
+              const ok = o.claimed || (o.progress_complete && o.progress_current >= o.progress_complete);
+              return `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <span style="${ok ? 'text-decoration:line-through; color:var(--emerald);' : 'color:var(--text);'}">${ok ? '✓' : '•'} ${o.title}</span>
+                <span style="font-size:0.7rem; color:var(--muted); white-space:nowrap;">${o.progress_current ?? 0}/${o.progress_complete ?? 1}</span>
+              </div>`;
+            }).join('')
+          : '<span style="color:var(--muted);">Conecte a API para ver as diárias.</span>';
+      }
+      const hudCrafts = document.getElementById('hudCraftsCount');
+      if (hudCrafts) hudCrafts.textContent = `${(state.crafts || []).length} / 4`;
     }
 
+    /* Demo Data */
     function loadDemo() {
-      state.goldCopper = 3420000; state.vm = 18400; state.ice = 2300;
+      state.goldCopper = 3420000;
+      state.vm = 18400;
       state.crafts = ['lump_of_mithrilium'];
       state.mapChests = ['Auric Basin'];
       state.worldBosses = ['tequatl'];
@@ -1275,525 +1908,51 @@ Monte uma rota superior ao Blish HUD com: (1) justificativa de mercado, (2) wayp
         { title: 'Gather 25 Nodes', progress_current: 12, progress_complete: 25, claimed: false }
       ];
       state.characters = [
-        { name: 'Main Druid', profession: 'Ranger', level: 80 },
-        { name: 'Alt Bjora', profession: 'Engineer', level: 80 }
+        { name: 'Main Druid', profession: 'Ranger', level: 80, last_modified: new Date().toISOString() },
+        { name: 'Alt Bjora', profession: 'Engineer', level: 80, last_modified: new Date(Date.now() - 86400000).toISOString() }
       ];
+      state.activeCharacter = state.characters[0];
       state.marketBaseline = {
         19721: { sell: 3180, buy: 2800, sellQty: 18400 },
+        96347: { sell: 3980, buy: 3450, sellQty: 5200 },
+        74090: { sell: 132, buy: 98, sellQty: 41000 },
         19725: { sell: 295, buy: 220, sellQty: 14200 },
         19722: { sell: 112, buy: 76, sellQty: 92000 },
-        74090: { sell: 132, buy: 98, sellQty: 41000 },
-        96347: { sell: 3980, buy: 3450, sellQty: 5200 },
         19976: { sell: 25800, buy: 23000, sellQty: 1900 }
       };
       state.marketPrices = {
         19721: { buys: 2950, sells: 3400, sellQty: 17120 },
+        96347: { buys: 3600, sells: 4200, sellQty: 4860 },
+        74090: { buys: 105, sells: 145, sellQty: 39200 },
         19725: { buys: 240, sells: 320, sellQty: 13650 },
         19722: { buys: 75, sells: 110, sellQty: 89400 },
-        74090: { buys: 105, sells: 145, sellQty: 39200 },
-        96347: { buys: 3600, sells: 4200, sellQty: 4860 },
         19976: { buys: 23800, sells: 26500, sellQty: 1810 }
       };
-      const nowIso = new Date().toISOString();
       state.activeSells = [
         { item_id: 19721, quantity: 50, price: 3420 },
         { item_id: 96347, quantity: 10, price: 4250 },
         { item_id: 74090, quantity: 250, price: 148 }
       ];
       state.historySells = [
-        { item_id: 19721, quantity: 25, price: 3390, purchased: nowIso },
-        { item_id: 19725, quantity: 120, price: 318, purchased: nowIso },
-        { item_id: 96347, quantity: 4, price: 4190, purchased: nowIso }
+        { item_id: 19721, quantity: 25, price: 3390 },
+        { item_id: 19725, quantity: 120, price: 318 },
+        { item_id: 96347, quantity: 4, price: 4190 }
       ];
-      state.inventoryCounts = {
-        24294: 185, // Potent Blood T5
-        24295: 12,  // Powerful Blood T6
-        24277: 28,  // Crystalline Dust T6
-        24341: 64,  // Large Bone T5
-        24358: 3,   // Ancient Bone T6
-        24356: 30,  // Large Fang T5
-        24357: 0,   // Vicious Fang T6
-        24276: 260, // Incandescent Dust T5
-        19721: 14   // Glob of Ectoplasm
-      };
-      const bBadge = document.getElementById('bankSyncBadge');
-      if (bBadge) {
-        bBadge.className = 'badge ok';
-        bBadge.textContent = 'Banco/Armazém simulados (Modo Demo)';
-      }
+      state.inventoryCounts = { 24294: 185, 24295: 12, 24277: 28, 24341: 64, 24358: 3, 24356: 30, 24357: 0, 24276: 260, 19721: 14 };
+      state.currenciesCatalog = DEMO_CURRENCIES;
+      state.walletMap = { ...DEMO_WALLET_BALANCES };
+      renderActiveCharacter();
+      renderRoutes();
       renderMarket();
-      document.getElementById('modeBadge').textContent = 'Modo Demo';
-      document.getElementById('modeBadge').className = 'badge ok';
-      render();
-    syncHudDrawer();
-    }
-
-    function clearApi() {
-      localStorage.removeItem('gw2_api_key');
-      document.getElementById('apiKeyInput').value = '';
-      state.goldCopper = 0; state.vm = 0; state.ice = 0; state.crafts = []; state.wvObjectives = []; state.mapChests = []; state.worldBosses = []; state.characters = [];
-      render();
-    syncHudDrawer();
-    }
-
-
-    const FARM_STORAGE_KEY = 'gw2_farm_session_v1';
-    const farmSession = {
-      active: false,
-      paused: false,
-      startedAt: null,
-      elapsedSec: 0,
-      routeKey: 'flax_chain',
-      collected: {}, // itemId -> qty
-      baselineInv: null, // snapshot de inventario ao apertar START (quando API inventories ativa)
-      lastSummary: null
-    };
-    let farmTimerInterval = null;
-
-    function formatDuration(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-    }
-
-    function saveFarmSession() {
-      try {
-        localStorage.setItem(FARM_STORAGE_KEY, JSON.stringify({
-          active: farmSession.active,
-          startedAt: farmSession.startedAt,
-          elapsedSec: farmSession.elapsedSec,
-          routeKey: farmSession.routeKey,
-          collected: farmSession.collected,
-          lastSummary: farmSession.lastSummary
-        }));
-      } catch (e) {}
-    }
-
-    function loadFarmSession() {
-      try {
-        const raw = localStorage.getItem(FARM_STORAGE_KEY);
-        if (!raw) return;
-        const p = JSON.parse(raw);
-        if (p && typeof p === 'object') {
-          farmSession.active = Boolean(p.active);
-          farmSession.startedAt = p.startedAt || null;
-          farmSession.elapsedSec = Number(p.elapsedSec) || 0;
-          farmSession.routeKey = p.routeKey || 'flax_chain';
-          farmSession.collected = p.collected || {};
-          farmSession.lastSummary = p.lastSummary || null;
-        }
-      } catch (e) {}
-      if (farmSession.active) {
-        startFarmTimer();
-      }
-      renderFarmSession();
-    }
-
-    function startFarmTimer() {
-      if (farmTimerInterval) clearInterval(farmTimerInterval);
-      farmTimerInterval = setInterval(() => {
-        if (!farmSession.active || farmSession.paused) return;
-        farmSession.elapsedSec += 1;
-        updateFarmStatusBadge();
-      }, 1000);
-    }
-
-    function updateFarmStatusBadge() {
-      const st = document.getElementById('farmSessionStatus');
-      const startBtn = document.getElementById('farmStartBtn');
-      const finishBtn = document.getElementById('farmFinishBtn');
-      const pauseBtn = document.getElementById('farmPauseBtn');
-      if (st) {
-        if (farmSession.active && farmSession.paused) {
-          st.className = 'badge warn';
-          st.textContent = `Sessão: PAUSADA • ${formatDuration(farmSession.elapsedSec)}`;
-        } else if (farmSession.active) {
-          st.className = 'badge ok';
-          st.textContent = `Sessão: ATIVA • ${formatDuration(farmSession.elapsedSec)}`;
-        } else {
-          st.className = 'badge';
-          st.textContent = `Sessão: parado • ${formatDuration(farmSession.elapsedSec)}`;
-        }
-      }
-      if (startBtn) startBtn.disabled = farmSession.active && !farmSession.paused;
-      if (pauseBtn) {
-        pauseBtn.disabled = !farmSession.active;
-        pauseBtn.textContent = farmSession.paused ? '▶ Retomar' : '⏸ Pausar';
-      }
-      if (finishBtn) finishBtn.disabled = !farmSession.active && Object.keys(farmSession.collected).length === 0;
-    }
-
-    function togglePauseFarmSession() {
-      if (!farmSession.active) return;
-      farmSession.paused = !farmSession.paused;
-      saveFarmSession();
-      renderFarmSession();
-      showToast(farmSession.paused ? 'Farm pausado.' : 'Farm retomado!');
-    }
-
-    function startFarmSession() {
-      farmSession.active = true;
-      farmSession.paused = false;
-      farmSession.startedAt = Date.now();
-      farmSession.elapsedSec = 0;
-      farmSession.routeKey = document.getElementById('routeSelect').value;
-      farmSession.collected = {};
-      farmSession.lastSummary = null;
-      // Captura snapshot se houver inventario sincronizado pela API
-      const hasInv = Object.keys(state.inventoryCounts || {}).length > 0;
-      farmSession.baselineInv = hasInv ? { ...state.inventoryCounts } : null;
-      const rep = document.getElementById('farmSummaryReport');
-      if (rep) rep.style.display = 'none';
-      startFarmTimer();
-      saveFarmSession();
-      renderFarmSession();
-      showToast('START! Contagem do farm iniciada.');
-    }
-
-    function addCollectedItem(itemId, delta) {
-      if (!farmSession.active) {
-        showToast('Clique em ▶ START Farm antes de registrar coletas!');
-        return;
-      }
-      const next = Math.max(0, (farmSession.collected[itemId] || 0) + delta);
-      if (next === 0) delete farmSession.collected[itemId];
-      else farmSession.collected[itemId] = next;
-      saveFarmSession();
-      renderFarmSession();
-    }
-
-    async function syncFarmDeltaFromApi() {
-      if (!farmSession.active || !farmSession.baselineInv) return;
-      const key = cleanKey(document.getElementById('apiKeyInput').value);
-      if (!key) return;
-      await connectApi();
-      MARKET_ITEMS.forEach(item => {
-        const before = farmSession.baselineInv[item.id] || 0;
-        const now = state.inventoryCounts[item.id] || 0;
-        if (now > before) {
-          farmSession.collected[item.id] = now - before;
-        }
-      });
-      saveFarmSession();
-      renderFarmSession();
-    }
-
-    function finishFarmSession() {
-      farmSession.active = false;
-      if (farmTimerInterval) {
-        clearInterval(farmTimerInterval);
-        farmTimerInterval = null;
-      }
-      let grossCopper = 0;
-      const itemsBreakdown = [];
-      MARKET_ITEMS.forEach(item => {
-        const qty = farmSession.collected[item.id] || 0;
-        if (qty > 0) {
-          const price = getItemPrice(item.id).sells;
-          const total = qty * price;
-          grossCopper += total;
-          itemsBreakdown.push({ id: item.id, name: item.name, qty, price, total });
-        }
-      });
-      const netCopper = Math.round(grossCopper * 0.85);
-      const hours = Math.max(farmSession.elapsedSec / 3600, 1 / 60);
-      const netPerHour = Math.round(netCopper / hours);
-      farmSession.lastSummary = {
-        durationSec: farmSession.elapsedSec,
-        grossCopper,
-        netCopper,
-        netPerHour,
-        itemsBreakdown,
-        finishedAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-      };
-      saveFarmSession();
-      renderFarmSession();
-      showToast(`Farm finalizado! Líquido: ${formatGold(netCopper)}`);
-    }
-
-    function renderFarmSession() {
-      updateFarmStatusBadge();
-      const box = document.getElementById('farmCollectorControls');
-      if (!box) return;
-      const trackItems = MARKET_ITEMS.slice(0, 8);
-      let gross = 0;
-
-      box.innerHTML = trackItems.map(item => {
-        const qty = farmSession.collected[item.id] || 0;
-        const unitSell = getItemPrice(item.id).sells;
-        const subtotal = qty * unitSell;
-        gross += subtotal;
-        return `<div class="route-step" style="margin-bottom:0; padding:9px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <strong style="font-size:0.84rem;">${item.name}</strong>
-            <span class="badge ok">${qty}x</span>
-          </div>
-          <div style="font-size:0.75rem; color:var(--muted); margin:3px 0 6px;">Unit: ${formatGold(unitSell)} • Subtotal: ${formatGold(subtotal)}</div>
-          <div style="display:flex; gap:5px;">
-            <button class="secondary" style="padding:3px 8px; font-size:0.75rem;" onclick="addCollectedItem(${item.id}, -1)">-1</button>
-            <button class="wp" onclick="addCollectedItem(${item.id}, 1)">+1</button>
-            <button class="tp-next" onclick="addCollectedItem(${item.id}, 10)">+10</button>
-          </div>
-        </div>`;
-      }).join('');
-
-      const net = Math.round(gross * 0.85);
-      const gEl = document.getElementById('farmLiveGross');
-      const nEl = document.getElementById('farmLiveNet');
-      if (gEl) gEl.textContent = `Bruto: ${formatGold(gross)}`;
-      if (nEl) nEl.textContent = `Líquido (-15%): ${formatGold(net)}`;
-
-      const rep = document.getElementById('farmSummaryReport');
-      if (rep && farmSession.lastSummary) {
-        const s = farmSession.lastSummary;
-        const rows = s.itemsBreakdown.length
-          ? s.itemsBreakdown.map(r => `<li>${r.qty}x <strong>${r.name}</strong> — ${formatGold(r.total)}</li>`).join('')
-          : '<li>Nenhum item registrado na sessão.</li>';
-        rep.innerHTML = `
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-            <strong style="color:var(--emerald);">✅ Resumo Final do Farm (${s.finishedAt} • ${formatDuration(s.durationSec)})</strong>
-            <span class="badge ok">Ritmo Líq.: ${formatGold(s.netPerHour)}/h</span>
-          </div>
-          <div style="font-size:0.86rem; margin-bottom:6px;">
-            Total Bruto: <strong>${formatGold(s.grossCopper)}</strong> • Total Líquido (-15% TP): <strong style="color:var(--gold);">${formatGold(s.netCopper)}</strong>
-          </div>
-          <ul style="margin-left:18px; font-size:0.82rem; color:var(--muted);">${rows}</ul>
-        `;
-        rep.style.display = 'block';
-      }
-    }
-
-
-    const PREFS_KEY = 'gw2_user_prefs_v1';
-    const ALARMS_KEY = 'gw2_alarms_v1';
-    const userPrefs = { waterEnabled: true, marketAlerts: true, craftAlerts: true, soundEnabled: true };
-    let alarms = [
-      { id: 'default_reset', label: 'Daily Reset (00:00 UTC)', wp: '[&BBIAAAA=]', time: '21:00', lastFired: '' }
-    ];
-    let activeAlarmPayload = null;
-    let audioCtx = null;
-    let alarmBeepTimer = null;
-
-    function loadPrefs() {
-      try {
-        const raw = localStorage.getItem(PREFS_KEY);
-        if (raw) Object.assign(userPrefs, JSON.parse(raw));
-      } catch (e) {}
-      const w = document.getElementById('prefWaterEnabled');
-      const m = document.getElementById('prefMarketAlerts');
-      const c = document.getElementById('prefCraftAlerts');
-      const s = document.getElementById('prefSoundEnabled');
-      if (w) w.checked = userPrefs.waterEnabled;
-      if (m) m.checked = userPrefs.marketAlerts;
-      if (c) c.checked = userPrefs.craftAlerts;
-      if (s) s.checked = userPrefs.soundEnabled;
-    }
-
-    function savePrefs() {
-      userPrefs.waterEnabled = Boolean(document.getElementById('prefWaterEnabled')?.checked);
-      userPrefs.marketAlerts = Boolean(document.getElementById('prefMarketAlerts')?.checked);
-      userPrefs.craftAlerts = Boolean(document.getElementById('prefCraftAlerts')?.checked);
-      userPrefs.soundEnabled = Boolean(document.getElementById('prefSoundEnabled')?.checked);
-      try { localStorage.setItem(PREFS_KEY, JSON.stringify(userPrefs)); } catch (e) {}
-      evaluateMarketAlerts();
-      showToast('Preferências salvas!');
-    }
-
-    function loadAlarms() {
-      try {
-        const raw = localStorage.getItem(ALARMS_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) alarms = parsed;
-        }
-      } catch (e) {}
+      renderWallet();
       renderAlarms();
+      renderFarmSession();
+      render();
+      pushHudNotification('📈 Alerta de Mercado / Craft', 'Há oportunidades ativas de venda ou upgrade no seu banco. Confira as abas <strong>Mercado</strong> e <strong>Upgrades</strong>.');
+      refreshCurrencies(true);
     }
 
-    function saveAlarms() {
-      try { localStorage.setItem(ALARMS_KEY, JSON.stringify(alarms)); } catch (e) {}
-      renderAlarms();
-    }
-
-    function applyAlarmPreset() {
-      const val = document.getElementById('alarmPresetSelect').value;
-      const parts = val.split('|');
-      if (parts.length >= 3) {
-        document.getElementById('alarmWpInput').value = parts[1];
-        document.getElementById('alarmLabelInput').value = parts[2];
-      }
-    }
-
-    function addCustomAlarm() {
-      const label = (document.getElementById('alarmLabelInput').value || '').trim() || 'Boss Alarm';
-      const wp = (document.getElementById('alarmWpInput').value || '').trim() || '[&BBIAAAA=]';
-      const time = document.getElementById('alarmTimeInput').value || '21:00';
-      alarms.push({ id: 'alm_' + Date.now(), label, wp, time, lastFired: '' });
-      saveAlarms();
-      showToast('Alarme adicionado!');
-    }
-
-    function deleteAlarm(id) {
-      alarms = alarms.filter(a => a.id !== id);
-      saveAlarms();
-    }
-
-    function renderAlarms() {
-      const box = document.getElementById('alarmsListBox');
-      if (!box) return;
-      if (!alarms.length) {
-        box.innerHTML = '<span class="badge">Nenhum alarme cadastrado</span>';
-        return;
-      }
-      box.innerHTML = alarms.map(a => `
-        <div class="auto-item">
-          <div><strong>${a.time}</strong> — ${a.label} <span class="badge">${a.wp}</span></div>
-          <button class="secondary" style="padding:3px 8px; font-size:0.75rem;" onclick="deleteAlarm('${a.id}')">Remover</button>
-        </div>
-      `).join('');
-    }
-
-    function playAlarmTone() {
-      if (!userPrefs.soundEnabled) return;
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = 880;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); }, 220);
-      } catch (e) {}
-    }
-
-    function triggerAlarm(alarm) {
-      activeAlarmPayload = alarm;
-      const banner = document.getElementById('alarmBanner');
-      const title = document.getElementById('alarmBannerTitle');
-      const body = document.getElementById('alarmBannerBody');
-      if (banner && title && body) {
-        title.textContent = `⏰ Alarme: ${alarm.label} (${alarm.time})`;
-        body.textContent = `Clique neste aviso para desligar o som, fechar e copiar o TP ${alarm.wp} para o chat.`;
-        banner.style.display = 'block';
-      }
-      playAlarmTone();
-      if (alarmBeepTimer) clearInterval(alarmBeepTimer);
-      alarmBeepTimer = setInterval(playAlarmTone, 2500);
-    }
-
-    function ackAlarmBanner() {
-      if (alarmBeepTimer) {
-        clearInterval(alarmBeepTimer);
-        alarmBeepTimer = null;
-      }
-      const wp = activeAlarmPayload?.wp || '';
-      if (wp) {
-        navigator.clipboard.writeText(wp);
-        showToast(`Som desligado • TP copiado: ${wp}`);
-      } else {
-        showToast('Alarme silenciado.');
-      }
-      activeAlarmPayload = null;
-      const banner = document.getElementById('alarmBanner');
-      if (banner) banner.style.display = 'none';
-    }
-
-    function triggerWaterReminder(manual = false) {
-      if (!manual && !userPrefs.waterEnabled) return;
-      showToast('💧 Já bebeu água hoje? Pausa rápida de 2h!');
-      const banner = document.getElementById('alarmBanner');
-      const title = document.getElementById('alarmBannerTitle');
-      const body = document.getElementById('alarmBannerBody');
-      if (banner && title && body && !activeAlarmPayload) {
-        title.textContent = '💧 Lembrete de Hidratação (a cada 2h)';
-        body.textContent = 'Já bebeu água hoje? Clique aqui para fechar este aviso.';
-        banner.style.display = 'block';
-      }
-    }
-
-    function startSchedulerLoops() {
-      setInterval(() => {
-        const now = new Date();
-        const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-        const key = `${getTodayKey()}_${hhmm}`;
-        alarms.forEach(a => {
-          if (a.time === hhmm && a.lastFired !== key) {
-            a.lastFired = key;
-            saveAlarms();
-            triggerAlarm(a);
-          }
-        });
-      }, 15000);
-
-      // Aviso de água a cada 2 horas
-      setInterval(() => triggerWaterReminder(false), 2 * 60 * 60 * 1000);
-    }
-
-
-    function toggleHudDrawer() {
-      const d = document.getElementById('hudDrawer');
-      if (!d) return;
-      d.classList.toggle('open');
-      syncHudDrawer();
-    }
-    function toggleHudCat(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.style.display = el.style.display === 'none' ? 'flex' : 'none';
-    }
-    function jumpToTab(tabId) {
-      const idx = ['rotas','mercado','upgrades','rotina','alarmes','wikiyt','assistente'].indexOf(tabId);
-      const btns = document.querySelectorAll('.tab-btn');
-      if (idx >= 0 && btns[idx]) showTab(tabId, btns[idx]);
-    }
-    function syncHudDrawer() {
-      const st = document.getElementById('hudFarmStatus');
-      if (st) {
-        st.textContent = farmSession.active
-          ? (farmSession.paused ? `Pausado • ${formatDuration(farmSession.elapsedSec)}` : `Ativo • ${formatDuration(farmSession.elapsedSec)}`)
-          : `Parado • ${formatDuration(farmSession.elapsedSec)}`;
-      }
-      const netTxt = document.getElementById('farmLiveNet')?.textContent?.replace('Líquido (-15%): ', '') || '0g 00s 00c';
-      const hn = document.getElementById('hudFarmNet');
-      if (hn) hn.textContent = netTxt;
-
-      const sel = document.getElementById('routeSelect');
-      const rKey = sel ? sel.value : 'flax_chain';
-      const route = ROUTES[rKey] || ROUTES.flax_chain;
-      const hrn = document.getElementById('hudRouteName');
-      const hrr = document.getElementById('hudRouteRate');
-      if (hrn) hrn.textContent = route.label.split('(')[0].trim();
-      if (hrr) hrr.textContent = route.profitPerHour;
-
-      const hbu = document.getElementById('hudBestUpgrade');
-      if (hbu) hbu.textContent = document.getElementById('upgBestName')?.textContent || '—';
-
-      const hws = document.getElementById('hudWaterState');
-      if (hws) {
-        hws.textContent = userPrefs.waterEnabled ? 'Ativo' : 'Off';
-        hws.className = userPrefs.waterEnabled ? 'badge ok' : 'badge';
-      }
-    }
-
-    const saved = localStorage.getItem('gw2_api_key');
-    if (saved) document.getElementById('apiKeyInput').value = saved;
-    loadGoalConfig();
-    loadDailyBaseline();
-    renderMarket();
-    renderRoutes();
-    loadPrefs();
-    loadAlarms();
-    loadFarmSession();
-    startSchedulerLoops();
-    render();
-    syncHudDrawer();
-    marketAutoTimer = setInterval(() => refreshMarket(true), MARKET_SYNC_MS);
-    refreshMarket(true);
+    loadDemo();
   </script>
 </body>
 </html>
